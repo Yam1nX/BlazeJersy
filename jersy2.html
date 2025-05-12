@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JerseyJoy - Vibrant Kids' Jerseys</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.10.3/cdn.min.js" defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        moon: {
+                            50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc',
+                            400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1',
+                            800: '#075985', 900: '#0c4a6e'
+                        },
+                        glow: {
+                            50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 300: '#fdba74',
+                            400: '#fb923c', 500: '#f97316', 600: '#ea580c', 700: '#c2410c',
+                            800: '#9a3412', 900: '#7c2d12'
+                        },
+                        nebula: {
+                            50: '#fdf2f8', 100: '#fce7f3', 200: '#fbcfe8', 300: '#f9a8d4',
+                            400: '#f472b6', 500: '#ec4899', 600: '#db2777', 700: '#be185d',
+                            800: '#9d174d', 900: '#831843'
+                        },
+                        stardust: {
+                            light: '#a5b4fc', DEFAULT: '#818cf8', dark: '#6366f1'
+                        },
+                        comet: {
+                            light: '#f87171', DEFAULT: '#ef4444', dark: '#dc2626'
+                        }
+                    },
+                    fontFamily: {
+                        comic: ['"Comic Neue"', 'cursive'],
+                        nunito: ['Nunito', 'sans-serif']
+                    },
+                    animation: {
+                        'twinkle': 'twinkle 3s infinite',
+                        'float': 'float 5s ease-in-out infinite',
+                        'spin-slow': 'spin 10s linear infinite',
+                        'bounce-slow': 'bounce 3s infinite'
+                    },
+                    keyframes: {
+                        twinkle: {
+                            '0%, 100%': { opacity: '0.5', transform: 'scale(1)' },
+                            '50%': { opacity: '1', transform: 'scale(1.2)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-20px) rotate(10deg)' }
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            scroll-behavior: smooth;
+            background: linear-gradient(to bottom, #1e3a8a, #fef3c7);
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="%23ec4899" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'), auto;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark-mode {
+            background: linear-gradient(to bottom, #1a202c, #2d3748);
+            color: #e2e8f0;
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Comic Neue', cursive;
+        }
+        .moon-bg {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80' width='80' height='80'%3E%3Cpath fill='%23ec4899' fill-opacity='0.2' d='M40 0a40 40 0 0 0-8 80 40 40 0 0 1 0-80z'/%3E%3C/svg%3E");
+        }
+        .product-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            transition: transform 0.5s ease, box-shadow 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .dark-mode .product-card {
+            background: rgba(45, 55, 72, 0.9);
+        }
+        .product-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+        .product-card img {
+            transition: transform 0.6s ease, filter 0.6s ease;
+        }
+        .product-card:hover img {
+            transform: scale(1.15) rotate(5deg);
+            filter: brightness(1.1);
+        }
+        .badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 6px 14px;
+            border-radius: 999px;
+            transform: rotate(-15deg);
+            z-index: 10;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            animation: twinkle 2s infinite;
+        }
+        .age-tag {
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            border-radius: 999px;
+            font-weight: bold;
+            padding: 4px 12px;
+            transform: rotate(10deg);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        .bubble {
+            border-radius: 999px;
+            animation: float 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .bubble:nth-child(2) { animation-delay: -1s; }
+        .bubble:nth-child(3) { animation-delay: -2s; }
+        .bubble:nth-child(4) { animation-delay: -3s; }
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 6px 12px;
+            background: #1e3a8a;
+            color: white;
+            border-radius: 6px;
+            font-size: 12px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .dark-mode .tooltip::after {
+            background: #2d3748;
+        }
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+        .filter-btn.active {
+            background: linear-gradient(135deg, #ec4899, #f97316);
+            color: white;
+            transform: scale(1.15);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        .color-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            margin: 0 8px;
+            cursor: pointer;
+            transition: transform 0.3s ease, border 0.3s ease;
+            border: 3px solid #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+        .color-dot:hover {
+            transform: scale(1.3);
+        }
+        .color-dot.selected {
+            transform: scale(1.3);
+            border-color: #fef3c7;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+        }
+        .size-btn {
+            padding: 8px 16px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            backdrop-filter: blur(5px);
+        }
+        .dark-mode .size-btn {
+            background: rgba(45, 55, 72, 0.2);
+        }
+        .size-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+        .dark-mode .size-btn:hover {
+            background: rgba(74, 85, 104, 0.4);
+        }
+        .size-btn.selected {
+            background: #ec4899;
+            color: white;
+        }
+        .cart-pulse {
+            animation: cartPulse 0.6s ease;
+        }
+        @keyframes cartPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        .modal {
+            transform: translateY(100%);
+            transition: transform 0.6s ease;
+        }
+        .modal.active {
+            transform: translateY(0);
+        }
+        .confetti {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            opacity: 0;
+            z-index: -1;
+            animation: confettiFall 2.5s ease-out forwards;
+        }
+        @keyframes confettiFall {
+            0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+            100% { opacity: 0; transform: translateY(100vh) rotate(1080deg); }
+        }
+        .mascot {
+            animation: bounce 2s infinite alternate;
+        }
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-30px); }
+        }
+        .hover-sound:hover {
+            cursor: pointer;
+        }
+        .back-to-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #ec4899;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 1000;
+        }
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        .dark-mode .back-to-top {
+            background: #f472b6;
+        }
+        
+    </style>
+</head>
+<body x-data="{
+    cart: JSON.parse(localStorage.getItem('cart')) || [],
+    wishlist: JSON.parse(localStorage.getItem('wishlist')) || [],
+    activeFilters: ['All'],
+    searchQuery: '',
+    priceRange: [0, 3000],
+    cartOpen: false,
+    previewOpen: false,
+    sizeGuideOpen: false,
+    designLabOpen: false,
+    previewProduct: null,
+    mobileMenu: false,
+    rewardPoints: parseInt(localStorage.getItem('rewardPoints')) || 0,
+    darkMode: localStorage.getItem('darkMode') === 'true',
+    design: { color: '#ec4899', name: '' },
+    addToCart(product) {
+        const existingItem = this.cart.find(item => item.name === product.name);
+        if (existingItem) {
+            existingItem.quantity++;
+        } else {
+            this.cart.push({ ...product, quantity: 1 });
+        }
+        this.rewardPoints += 10;
+        localStorage.setItem('cart', JSON.stringify(this.cart));
+        localStorage.setItem('rewardPoints', this.rewardPoints);
+        this.createConfetti();
+        this.playSound('add-to-cart');
+        alert(`${product.name} added to cart! +10 Team Points`);
+    },
+    toggleWishlist(name) {
+        if (this.wishlist.includes(name)) {
+            this.wishlist = this.wishlist.filter(item => item !== name);
+            alert('Removed from wishlist!');
+        } else {
+            this.wishlist.push(name);
+            this.playSound('wishlist');
+            alert('Added to wishlist!');
+        }
+        localStorage.setItem('wishlist', JSON.stringify(this.wishlist));
+    },
+    toggleFilter(filter) {
+        if (filter === 'All') {
+            this.activeFilters = ['All'];
+        } else {
+            if (this.activeFilters.includes('All')) {
+                this.activeFilters = [filter];
+            } else {
+                if (this.activeFilters.includes(filter)) {
+                    this.activeFilters = this.activeFilters.filter(f => f !== filter);
+                    if (this.activeFilters.length === 0) this.activeFilters = ['All'];
+                } else {
+                    this.activeFilters.push(filter);
+                }
+            }
+        }
+    },
+    createConfetti() {
+        for (let i = 0; i < 30; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.background = ['#ec4899', '#f97316', '#0ea5e9', '#818cf8'][Math.floor(Math.random() * 4)];
+            confetti.style.left = `${Math.random() * 100}vw`;
+            confetti.style.animationDelay = `${Math.random() * 0.8}s`;
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), 2500);
+        }
+    },
+    selectColor(event) {
+        const dots = event.target.parentElement.querySelectorAll('.color-dot');
+        dots.forEach(dot => dot.classList.remove('selected'));
+        event.target.classList.add('selected');
+    },
+    playSound(type) {
+        const sounds = {
+            'add-to-cart': new Audio('https://cdn.pixabay.com/audio/2022/03/10/audio_5b8b3a7d5d.mp3'),
+            'wishlist': new Audio('https://cdn.pixabay.com/audio/2022/03/10/audio_3f3f3f3f3f.mp3')
+        };
+        sounds[type]?.play();
+    },
+    toggleDarkMode() {
+        this.darkMode = !this.darkMode;
+        localStorage.setItem('darkMode', this.darkMode);
+        document.body.classList.toggle('dark-mode', this.darkMode);
+    },
+    drawJersey() {
+        const canvas = document.getElementById('jersey-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = this.design.color;
+        ctx.fillRect(50, 50, 200, 300);
+        ctx.fillStyle = '#fff';
+        ctx.font = '20px Comic Neue';
+        ctx.textAlign = 'center';
+        ctx.fillText(this.design.name.toUpperCase(), 150, 200);
+    },
+    downloadJersey() {
+        const canvas = document.getElementById('jersey-canvas');
+        const link = document.createElement('a');
+        link.download = 'custom-jersey.png';
+        link.href = canvas.toDataURL();
+        link.click();
+    }
+}" @dark-mode.window="darkMode = $event.detail; document.body.classList.toggle('dark-mode', $event.detail)">
+    <!-- Header -->
+    <header class="bg-white/95 backdrop-blur-lg shadow-2xl sticky top-0 z-50 dark:bg-gray-800/95" role="banner">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="#" class="flex items-center space-x-3" aria-label="JerseyJoy Home">
+                <div class="bg-gradient-to-r from-nebula-500 to-glow-500 text-white px-6 py-2 rounded-full shadow-2xl">
+                    <span class="text-2xl font-extrabold">Blaze</span>
+                </div>
+                <span class="text-3xl font-bold text-gray-900 dark:text-white">Jersey</span>
+            </a>
+            <nav class="hidden lg:flex space-x-12" role="navigation">
+                <a href="#" class="text-gray-700 dark:text-gray-200 hover:text-nebula-500 font-semibold relative group" aria-current="page">Home<span class="absolute bottom-0 left-0 w-0 h-1 bg-nebula-500 transition-all duration-400 group-hover:w-full"></span></a>
+                <a href="#products" class="text-gray-700 dark:text-gray-200 hover:text-nebula-500 font-semibold relative group">Shop<span class="absolute bottom-0 left-0 w-0 h-1 bg-nebula-500 transition-all duration-400 group-hover:w-full"></span></a>
+                <a href="#collections" class="text-gray-700 dark:text-gray-200 hover:text-nebula-500 font-semibold relative group">Collections<span class="absolute bottom-0 left-0 w-0 h-1 bg-nebula-500 transition-all duration-400 group-hover:w-full"></span></a>
+                <a href="#design-lab" class="text-gray-700 dark:text-gray-200 hover:text-nebula-500 font-semibold relative group">Design Lab<span class="absolute bottom-0 left-0 w-0 h-1 bg-nebula-500 transition-all duration-400 group-hover:w-full"></span></a>
+            </nav>
+            <div class="flex items-center space-x-8">
+                <button class="text-gray-700 dark:text-gray-200 hover:text-nebula-500 hover-sound" @click="alert('Voice search coming soon!')" aria-label="Voice Search"><i class="fas fa-microphone text-lg"></i></button>
+                <button @click="cartOpen = !cartOpen" class="relative text-gray-700 dark:text-gray-200 hover:text-nebula-500 hover-sound" aria-label="Open Cart" aria-controls="cart-modal">
+                    <i class="fas fa-shopping-cart text-lg"></i>
+                    <span x-text="cart.reduce((sum, item) => sum + item.quantity, 0)" class="absolute -top-3 -right-3 bg-nebula-500 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center cart-pulse" aria-hidden="true"></span>
+                </button>
+                <button @click="toggleDarkMode()" class="text-gray-700 dark:text-gray-200 hover:text-nebula-500 hover-sound" aria-label="Toggle Dark Mode"><i :class="darkMode ? 'fas fa-sun' : 'fas fa-moon'" class="text-lg"></i></button>
+                <button @click="mobileMenu = !mobileMenu" class="lg:hidden text-gray-700 dark:text-gray-200 hover-sound" aria-label="Toggle Mobile Menu" aria-expanded="false" x-bind:aria-expanded="mobileMenu.toString()"><i class="fas fa-bars text-xl"></i></button>
+            </div>
+        </div>
+        <div x-show="mobileMenu" class="lg:hidden bg-white/95 dark:bg-gray-800/95 backdrop-blur-lg shadow-2xl px-6 py-8" x-transition>
+            <nav class="flex flex-col space-y-6" role="navigation">
+                <a href="#" class="text-gray-700 dark:text-gray-200 hover:text-nebula-500 font-semibold text-lg hover-sound">Home</a>
+                <a href="#products" class="text-gray-700 dark:text-gray-200 hover:text-nebula-500 font-semibold text-lg hover-sound">Shop</a>
+                <a href="#collections" class="text-gray-700 dark:text-gray-200 hover:text-nebula-500 font-semibold text-lg hover-sound">Collections</a>
+                <a href="#design-lab" class="text-gray-700 dark:text-gray-200 hover:text-nebula-500 font-semibold text-lg hover-sound">Design Lab</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section relative min-h-[70vh] overflow-hidden" role="region" aria-labelledby="hero-heading">
+        <div class="absolute inset-0 -z-10">
+            <div class="absolute inset-0 bg-gradient-to-br from-nebula-600 via-moon-600 to-glow-700 opacity-95"></div>
+            <div class="absolute inset-0 bg-[url('https://assets.website-files.com/5e51c674258ffe10d286d30a/5e5355579d5f29a047fe0f3f_petern.svg')] bg-repeat opacity-10"></div>
+        </div>
+        <div class="absolute inset-0 pointer-events-none">
+            <div class="absolute top-[15%] left-[10%] w-40 h-40 bg-glow-300/20 rounded-full filter blur-3xl animate-float-slow"></div>
+            <div class="absolute bottom-[20%] right-[10%] w-48 h-48 bg-nebula-300/20 rounded-full filter blur-3xl animate-float-slow animation-delay-2000"></div>
+            <div class="absolute top-[40%] right-[25%] w-32 h-32 bg-moon-300/20 rounded-full filter blur-3xl animate-float-slow animation-delay-1000"></div>
+            <div class="stars absolute inset-0">
+                <span class="absolute top-[15%] left-[20%] text-white/40 text-xl animate-pulse-slow" aria-hidden="true">★</span>
+                <span class="absolute top-[25%] right-[15%] text-white/40 text-sm animate-pulse-slow animation-delay-700" aria-hidden="true">★</span>
+                <span class="absolute bottom-[30%] left-[15%] text-white/40 text-lg animate-pulse-slow animation-delay-1500" aria-hidden="true">★</span>
+                <span class="absolute top-[45%] right-[25%] text-white/40 text-sm animate-pulse-slow animation-delay-1000" aria-hidden="true">★</span>
+                <span class="absolute bottom-[15%] right-[20%] text-white/40 text-xl animate-pulse-slow animation-delay-500" aria-hidden="true">★</span>
+            </div>
+        </div>
+        <div class="container mx-auto px-4 relative z-10 h-full flex flex-col md:flex-row items-center justify-center py-16">
+            <div class="w-full md:w-1/2 text-center md:text-left mb-12 md:mb-0 md:pr-8" data-aos="fade-right">
+                <h1 id="hero-heading" class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-tight mb-4">
+                    <span class="block">Score in Style</span>
+                    <span class="block mt-1">with <span class="text-glow-300 relative inline-block">
+                        JerseyJoy
+                        <svg class="absolute -bottom-2 left-0 w-full" height="6" viewBox="0 0 200 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M0 3C50 0.5 150 0.5 200 3" stroke="url(#paint0_linear)" stroke-width="5" stroke-linecap="round"/>
+                            <defs>
+                                <linearGradient id="paint0_linear" x1="0" y1="3" x2="200" y2="3" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#f97316" stop-opacity="0"/>
+                                    <stop offset="0.5" stop-color="#f97316"/>
+                                    <stop offset="1" stop-color="#f97316" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </span></span>
+                </h1>
+                <p class="text-lg sm:text-xl md:text-2xl text-white/90 mb-8 max-w-2xl md:max-w-lg">
+                    Bold, eco-friendly jerseys that fuel fun and team spirit for kids.
+                </p>
+                <div class="flex flex-wrap justify-center md:justify-start gap-5 mb-8">
+                    <div class="flex items-center bg-white/10 backdrop-blur-sm px-3 py-2 rounded-lg">
+                        <svg class="w-5 h-5 text-glow-300 mr-2" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        </svg>
+                        <span class="text-sm text-white">Eco-friendly</span>
+                    </div>
+                    <div class="flex items-center bg-white/10 backdrop-blur-sm px-3 py-2 rounded-lg">
+                        <svg class="w-5 h-5 text-glow-300 mr-2" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        </svg>
+                        <span class="text-sm text-white">Award-winning</span>
+                    </div>
+                    <div class="flex items-center bg-white/10 backdrop-blur-sm px-3 py-2 rounded-lg">
+                        <svg class="w-5 h-5 text-glow-300 mr-2" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        </svg>
+                        <span class="text-sm text-white">Safe materials</span>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4">
+                    <a href="#products" class="w-full sm:w-auto bg-white dark:bg-gray-700 hover:bg-glow-100 dark:hover:bg-gray-600 text-nebula-500 dark:text-white px-8 py-4 rounded-full font-bold text-lg shadow-lg transition duration-300 flex items-center justify-center group">
+                        <span>Shop Now</span>
+                        <svg class="w-5 h-5 ml-2 transform transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                        </svg>
+                    </a>
+                    <a href="#collections" class="w-full sm:w-auto bg-transparent hover:bg-white/10 dark:hover:bg-gray-700/10 border-2 border-white dark:border-gray-600 text-white dark:text-gray-200 px-8 py-4 rounded-full font-bold text-lg transition duration-300 backdrop-blur-sm">
+                        Explore Collections
+                    </a>
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 relative" data-aos="fade-left">
+                <div class="relative">
+                    <div class="relative z-10 overflow-hidden rounded-3xl shadow-2xl border-4 border-white/20 dark:border-gray-600/20">
+                        <img src="images/1.png" alt="Barcelona Jersey" class="w-full h-auto object-cover" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-nebula-600/30 to-transparent"></div>
+                        <div class="absolute top-8 right-8 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm text-nebula-600 dark:text-nebula-400 px-4 py-2 rounded-full font-bold shadow-lg">
+                            New Collection
+                        </div>
+                    </div>
+                    <div class="absolute -bottom-8 -right-8 w-40 h-40 bg-glow-400/30 rounded-full filter blur-2xl z-0"></div>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-8 left-0 right-0 flex justify-center gap-3 z-10">
+            <button class="w-12 h-1.5 rounded-full bg-white opacity-100" aria-label="Slide 1"></button>
+            <button class="w-8 h-1.5 rounded-full bg-white/40 hover:bg-white/70 transition duration-300" aria-label="Slide 2"></button>
+            <button class="w-8 h-1.5 rounded-full bg-white/40 hover:bg-white/70 transition duration-300" aria-label="Slide 3"></button>
+        </div>
+    </section>
+
+    <style>
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+        .animate-float-slow {
+            animation: float-slow 6s ease-in-out infinite;
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 4s ease-in-out infinite;
+        }
+        .animation-delay-500 { animation-delay: 500ms; }
+        .animation-delay-700 { animation-delay: 700ms; }
+        .animation-delay-1000 { animation-delay: 1000ms; }
+        .animation-delay-1500 { animation-delay: 1500ms; }
+        .animation-delay-2000 { animation-delay: 2000ms; }
+        [data-aos="fade-right"] {
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        [data-aos="fade-left"] {
+            opacity: 0;
+            transform: translateX(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .aos-animate[data-aos="fade-right"],
+        .aos-animate[data-aos="fade-left"] {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    </style>
+
+    <!-- Products Section -->
+    <section id="products" class="py-20 relative overflow-hidden" role="region" aria-labelledby="products-heading" x-data="{ 
+        showFilterMenu: false,
+        animating: false,
+        hoveredProduct: null,
+        filterOptions: ['All', 'Sports', 'Casual', 'Team'],
+        debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+    }">
+        <div class="absolute inset-0 -z-10 bg-gradient-to-b from-white to-moon-50 dark:from-gray-900 dark:to-gray-800 opacity-90"></div>
+        <div class="absolute top-20 left-10 w-40 h-40 bg-nebula-100 rounded-full filter blur-3xl mix-blend-multiply opacity-30 animate-float"></div>
+        <div class="absolute bottom-20 right-10 w-56 h-56 bg-glow-100 rounded-full filter blur-3xl mix-blend-multiply opacity-30 animate-float animation-delay-1000"></div>
+        <div class="absolute top-40 right-20 w-32 h-32 bg-stardust-light rounded-full filter blur-3xl mix-blend-multiply opacity-20 animate-spin-slow"></div>
+        <div class="stars absolute inset-0 -z-5">
+            <span class="absolute top-[10%] left-[15%] text-glow-500 text-2xl animate-pulse" aria-hidden="true">★</span>
+            <span class="absolute top-[20%] right-[10%] text-nebula-500 text-lg animate-pulse animation-delay-700" aria-hidden="true">★</span>
+            <span class="absolute bottom-[30%] left-[5%] text-moon-500 text-3xl animate-pulse animation-delay-1500" aria-hidden="true">★</span>
+            <span class="absolute top-[40%] right-[30%] text-stardust-DEFAULT text-xl animate-pulse animation-delay-1000" aria-hidden="true">★</span>
+            <span class="absolute bottom-[10%] right-[15%] text-comet-light text-2xl animate-pulse animation-delay-500" aria-hidden="true">★</span>
+        </div>
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="flex flex-col md:flex-row items-center justify-between mb-12">
+                <div class="text-center md:text-left mb-8 md:mb-0">
+                    <div class="relative inline-block">
+                        <h2 id="products-heading" class="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-nebula-500 via-glow-500 to-moon-500 animate-gradient-text">Jersey Jamboree</h2>
+                        <div class="absolute -bottom-3 left-0 h-2 w-24 bg-gradient-to-r from-nebula-400 to-glow-400 rounded-full"></div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 mt-4 max-w-xl">Explore vibrant jerseys that ignite team spirit and playful adventures!</p>
+                </div>
+                <div class="w-full md:w-1/2 flex flex-col gap-4">
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            x-model="searchQuery" 
+                            @input.debounce.300="animating = true; setTimeout(() => animating = false, 600)" 
+                            placeholder="Search jerseys..." 
+                            class="w-full px-4 py-3 rounded-full bg-white dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-nebula-400" 
+                            aria-label="Search jerseys"
+                        >
+                        <i class="fas fa-search absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <div class="flex-1">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">Price Range</label>
+                            <input 
+                                type="range" 
+                                min="0" 
+                                max="3000" 
+                                step="10" 
+                                x-model="priceRange[1]" 
+                                @input.debounce.300="animating = true; setTimeout(() => animating = false, 600)" 
+                                class="w-full" 
+                                aria-label="Price range filter"
+                            >
+                            <div class="flex justify-between text-sm text-gray-600 dark:text-gray-300">
+                                <span>৳0</span>
+                                <span x-text="'৳' + priceRange[1]"></span>
+                            </div>
+                        </div>
+                        <div class="relative md:hidden">
+                            <button 
+                                @click="showFilterMenu = !showFilterMenu" 
+                                class="flex items-center justify-between w-full bg-white dark:bg-gray-700 px-6 py-3 rounded-full shadow-md text-gray-700 dark:text-gray-200 font-bold"
+                                aria-label="Toggle filter menu"
+                                aria-expanded="false"
+                                x-bind:aria-expanded="showFilterMenu.toString()"
+                            >
+                                <span class="flex items-center">
+                                    <i class="fas fa-filter mr-2 text-nebula-500"></i>
+                                    <span x-text="activeFilters.join(', ')"></span>
+                                </span>
+                                <i :class="showFilterMenu ? 'fas fa-chevron-up' : 'fas fa-chevron-down'" class="text-nebula-500 ml-2"></i>
+                            </button>
+                            <div 
+                                x-show="showFilterMenu" 
+                                @click.away="showFilterMenu = false"
+                                x-transition
+                                class="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-700 rounded-xl shadow-xl z-10 p-2"
+                            >
+                                <template x-for="filter in filterOptions" :key="filter">
+                                    <button 
+                                        @click="toggleFilter(filter); showFilterMenu = false" 
+                                        :class="{ 'bg-nebula-100 text-nebula-600 dark:bg-nebula-600 dark:text-white': activeFilters.includes(filter) || (filter === 'All' && activeFilters.includes('All')) }" 
+                                        class="block w-full text-left px-4 py-2 rounded-lg hover:bg-nebula-50 dark:hover:bg-nebula-500 transition-colors"
+                                    >
+                                        <i :class="{
+                                            'fas fa-futbol': filter === 'Sports',
+                                            'fas fa-tshirt': filter === 'Casual',
+                                            'fas fa-users': filter === 'Team',
+                                            'fas fa-magic': filter === 'All'
+                                        }" class="mr-2 text-nebula-500"></i>
+                                        <span x-text="filter"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hidden md:flex flex-wrap gap-3 mb-8 filter-buttons">
+                <template x-for="filter in filterOptions" :key="filter">
+                    <button 
+                        @click="toggleFilter(filter); animating = true; setTimeout(() => animating = false, 600)"
+                        :class="{ 
+                            'active': activeFilters.includes(filter) || (filter === 'All' && activeFilters.includes('All')),
+                            'scale-105 shadow-lg': activeFilters.includes(filter) || (filter === 'All' && activeFilters.includes('All'))
+                        }" 
+                        class="filter-btn relative overflow-hidden bg-white dark:bg-gray-700 border-2 border-transparent px-6 py-3 rounded-full text-gray-700 dark:text-gray-200 font-bold hover:border-nebula-300 dark:hover:border-nebula-500 transition-all duration-300 hover-sound group"
+                        :aria-pressed="activeFilters.includes(filter) || (filter === 'All' && activeFilters.includes('All'))"
+                    >
+                        <span 
+                            :class="{ 'opacity-100': activeFilters.includes(filter) || (filter === 'All' && activeFilters.includes('All')), 'opacity-0': !activeFilters.includes(filter) && !(filter === 'All' && activeFilters.includes('All')) }"
+                            class="absolute inset-0 bg-gradient-to-r from-nebula-100 via-glow-100 to-moon-100 transition-opacity duration-300"></span>
+                        <span class="relative flex items-center justify-center">
+                            <i :class="{
+                                'fas fa-futbol': filter === 'Sports',
+                                'fas fa-tshirt': filter === 'Casual',
+                                'fas fa-users': filter === 'Team',
+                                'fas fa-magic': filter === 'All'
+                            }" class="mr-2 text-nebula-500 transform group-hover:rotate-12 transition-transform"></i>
+                            <span x-text="filter" class="relative"></span>
+                        </span>
+                        <span 
+                            :class="{ 'scale-100': activeFilters.includes(filter) || (filter === 'All' && activeFilters.includes('All')), 'scale-0': !activeFilters.includes(filter) && !(filter === 'All' && activeFilters.includes('All')) }"
+                            class="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-nebula-500 transition-transform duration-300"></span>
+                    </button>
+                </template>
+            </div>
+            <div 
+                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8" 
+                id="product-grid"
+                x-transition
+            >
+                <template x-for="product in [
+                    { name: 'Barça Striker Jersey', price: 1790, oldPrice: 2290, colors: ['nebula-500', 'glow-500', 'moon-500'], category: 'Sports', badge: 'New', image: 'images/1.png', age: '4-8Y', rating: 4.6, features: ['Breathable Mesh', 'Quick-Dry Fabric', 'Bold Prints'], team: 'Barcelona' },
+                    {name: 'Bangladesh Pride Jersey',price: 1490,oldPrice: 1890,colors: ['stardust-500', 'comet-500', 'nebula-300'],category: 'Team',badge: 'New',image: 'images/52.png',age: '6-12Y',rating: 4.7,features: ['Eco-Friendly Fabric', 'Bold Design', 'Team Spirit'],team: 'Bangladesh'},
+                    { name: 'Barça Flame Jersey', price: 1690, oldPrice: 2090, colors: ['nebula-400', 'glow-400', 'stardust-400'], category: 'Sports', badge: 'Trending', image: 'images/2.png', age: '5-9Y', rating: 4.5, features: ['Recycled Polyester', 'UV Protection', 'Stretch Fabric'], team: 'Barcelona' },
+                    
+                    { 
+                        name: 'Arsenal Victory Jersey', 
+                        price: 1590, 
+                        oldPrice: 1990, 
+                        colors: ['nebula-500', 'glow-500', 'stardust-500'], 
+                        category: 'Team', 
+                        badge: 'New', 
+                        image: 'images/51.png', 
+                        age: '5-10Y', 
+                        rating: 4.6, 
+                        features: ['Lightweight Fabric', 'Bold Design', 'Team Spirit'], 
+                        team: 'Arsenal' 
+                    },
+                    { name: 'Barça Galaxy Jersey', price: 1890, oldPrice: 2390, colors: ['nebula-600', 'glow-600', 'stardust-dark'], category: 'Sports', badge: 'Eco-Friendly', image: 'images/13.png', age: '6-10Y', rating: 4.7, features: ['Dynamic Stripes', 'Flexible Fit', 'Anti-Slip Grip'], team: 'Barcelona' },
+                    { name: 'Barça Blaze Jersey', price: 1790, oldPrice: 2190, colors: ['nebula-700', 'glow-700', 'moon-700'], category: 'Sports', badge: 'Popular', image: 'images/3.png', age: '5-10Y', rating: 4.8, features: ['Bold Design', 'Sweat-Wicking', 'Durable Stitching'], team: 'Barcelona' },
+                    { name: 'Argentina Chill Jersey', price: 1590, oldPrice: 1990, colors: ['stardust-500', 'comet-500', 'nebula-300'], category: 'Casual', badge: '20% Off', image: 'images/28.png', age: '3-7Y', rating: 4.7, features: ['Soft Cotton Blend', 'Relaxed Fit', 'Fun Patterns'], team: 'Argentina' },
+                    { name: 'Spain Classic Jersey', price: 1690, oldPrice: 2090, colors: ['stardust-500', 'comet-500', 'nebula-300'], category: 'Team', badge: 'Popular', image: 'images/44.png', age: '5-9Y', rating: 4.6, features: ['Soft Cotton Blend', 'Relaxed Fit', 'Fun Patterns'], team: 'Spain' },
+                    { name: 'Argentina Blue Jersey', price: 1490, oldPrice: 1890, colors: ['moon-600', 'nebula-700', 'comet-600'], category: 'Casual', badge: 'New', image: 'images/29.png', age: '4-8Y', rating: 4.4, features: ['Lightweight', 'Vivid Colors', 'Casual Comfort'], team: 'Argentina' },
+                    { 
+                        name: 'Brazil Victory Jersey', 
+                        price: 1590, 
+                        oldPrice: 1990, 
+                        colors: ['nebula-500', 'glow-500', 'stardust-500'], 
+                        category: 'Team', 
+                        badge: 'New', 
+                        image: 'images/48.png', 
+                        age: '5-10Y', 
+                        rating: 4.6, 
+                        features: ['Lightweight Fabric', 'Bold Design', 'Team Spirit'], 
+                        team: 'Brazil' 
+                    },
+                    { name: 'Argentina Cool Jersey', price: 1390, oldPrice: 1790, colors: ['stardust-light', 'nebula-300', 'comet-light'], category: 'Casual', badge: 'Popular', image: 'images/30.png', age: '3-6Y', rating: 4.3, features: ['All-Day Comfort', 'Playful Graphics', 'Easy Wash'], team: 'Argentina' },
+                    
+                    { name: 'Argentina Victory Jersey', price: 1690, oldPrice: 2090, colors: ['nebula-500', 'glow-500', 'moon-500'], category: 'Casual', badge: 'Limited', image: 'images/31.png', age: '5-9Y', rating: 4.6, features: ['Breathable Fabric', 'Vivid Prints', 'Flexible Fit'], team: 'Argentina' },
+                    { name: 'Madrid Titan Jersey', price: 1990, oldPrice: 2490, colors: ['moon-500', 'gray-700', 'glow-400'], category: 'Team', badge: 'Best Seller', image: 'images/39.png', age: '6-10Y', rating: 4.8, features: ['Customizable Name', 'Durable Stitching', 'Team Logo'], team: 'Real Madrid' },
+                    { name: 'Madrid Victory Jersey', price: 1890, oldPrice: 2390, colors: ['stardust-DEFAULT', 'nebula-400', 'comet-light'], category: 'Team', badge: 'Limited', image: 'images/40.png', age: '6-12Y', rating: 4.9, features: ['Embroidered Logo', 'Sweat-Wicking', 'Bold Design'], team: 'Real Madrid' },
+                    { name: 'Madrid Glory Jersey', price: 2090, oldPrice: 2590, colors: ['nebula-600', 'glow-600', 'moon-600'], category: 'Team', badge: 'Trending', image: 'images/41.png', age: '7-12Y', rating: 4.9, features: ['Premium Fabric', 'Dynamic Fit', 'Iconic Design'], team: 'Real Madrid' },
+                    { name: 'Spain Elite Jersey', price: 1790, oldPrice: 2290, colors: ['nebula-500', 'glow-500', 'moon-500'], category: 'Team', badge: 'New', image: 'images/43.png', age: '6-10Y', rating: 4.7, features: ['Breathable Mesh', 'Quick-Dry Fabric', 'Bold Prints'], team: 'Spain' },
+                    
+                    { name: 'Germany Power Jersey', price: 1890, oldPrice: 2390, colors: ['moon-500', 'gray-700', 'glow-400'], category: 'Team', badge: 'Best Seller', image: 'images/45.png', age: '6-12Y', rating: 4.8, features: ['Customizable Name', 'Durable Stitching', 'Team Logo'], team: 'Germany' },
+                    { name: 'Club Star Jersey', price: 1590, oldPrice: 1990, colors: ['nebula-500', 'glow-500', 'moon-500'], category: 'Sports', badge: 'New', image: 'images/46.png', age: '4-8Y', rating: 4.5, features: ['Breathable Mesh', 'Quick-Dry Fabric', 'Bold Prints'], team: 'Other Club' },
+                    
+                    { name: 'Barca kids Jersey', price: 1490, oldPrice: 1890, colors: ['stardust-500', 'comet-500', 'nebula-300'], category: 'Casual', badge: '20% Off', image: 'images/17.png', age: '3-7Y', rating: 4.4, features: ['Soft Cotton Blend', 'Relaxed Fit', 'Fun Patterns'], team: 'Other Country' }
+                    
+                ].filter(product => 
+                    (activeFilters.includes('All') || activeFilters.includes(product.category)) &&
+                    product.price <= priceRange[1] &&
+                    (searchQuery === '' || 
+                        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                        product.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                        product.features.some(f => f.toLowerCase().includes(searchQuery.toLowerCase())) ||
+                        product.team.toLowerCase().includes(searchQuery.toLowerCase()))
+                )" :key="product.name">
+                
+                    <div 
+                        class="product-card p-6 relative group bottom-20"
+                        :data-category="product.category" 
+                        @mouseenter="hoveredProduct = product.name"
+                        @mouseleave="hoveredProduct = null"
+                        x-transition
+                        role="article"
+                        :aria-label="product.name"
+                    >
+                        <div class="absolute -top-2 -left-2 z-10 animate-bounce-slow">
+                            <span 
+                                class="badge relative flex items-center justify-center w-16 h-16" 
+                                :class="{
+                                    'bg-nebula-500': product.badge === 'New',
+                                    'bg-glow-500': product.badge === '20% Off',
+                                    'bg-moon-500': product.badge === 'Best Seller',
+                                    'bg-stardust-500': product.badge === 'Eco-Friendly',
+                                    'bg-comet-light': product.badge === 'Limited',
+                                    'bg-gradient-to-r from-glow-400 to-comet-light': product.badge === 'Trending',
+                                    'bg-gradient-to-r from-nebula-400 to-stardust-DEFAULT': product.badge === 'Popular'
+                                }"
+                            >
+                                <div class="absolute inset-0 rounded-full bg-white/10 dark:bg-gray-800/10 animate-ping-slow opacity-70"></div>
+                                <div class="w-16 h-16 flex items-center justify-center rounded-full transform rotate-12 text-xs font-extrabold text-white shadow-lg">
+                                    <span x-text="product.badge" class="transform -rotate-12"></span>
+                                </div>
+                            </span>
+                        </div>
+                        <span class="age-tag absolute top-3 right-3 z-10 bg-gradient-to-r from-glow-400 to-glow-500 text-white px-3 py-1 rounded-full font-bold shadow-md transform rotate-3" x-text="product.age"></span>
+                        <div class="relative overflow-hidden rounded-2xl mb-5 h-64 shadow-inner">
+                            <div class="absolute inset-0 bg-gradient-to-t from-gray-900/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity z-10"></div>
+                            <img 
+                                :src="product.image" 
+                                :alt="product.name" 
+                                class="w-full h-full object-cover transition-all duration-700 ease-in-out transform group-hover:scale-110"
+                                loading="lazy"
+                            >
+                            <div class="absolute bottom-0 left-0 right-0 p-4 flex justify-center space-x-3 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out z-20">
+                                <button 
+                                    class="w-12 h-12 rounded-full bg-white dark:bg-gray-700 text-nebula-500 dark:text-nebula-400 flex items-center justify-center hover:bg-nebula-50 dark:hover:bg-nebula-600 transition shadow-lg tooltip hover-sound"
+                                    data-tooltip="Quick view"
+                                    @click="previewProduct = product; previewOpen = true"
+                                    aria-label="Quick view"
+                                >
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button 
+                                    class="w-12 h-12 rounded-full bg-white dark:bg-gray-700 text-glow-500 dark:text-glow-400 flex items-center justify-center hover:bg-glow-50 dark:hover:bg-glow-600 transition shadow-lg tooltip hover-sound"
+                                    data-tooltip="Add to cart"
+                                    @click="addToCart(product)"
+                                    aria-label="Add to cart"
+                                >
+                                    <i class="fas fa-shopping-cart"></i>
+                                </button>
+                                <button 
+                                    class="w-12 h-12 rounded-full bg-white dark:bg-gray-700 flex items-center justify-center hover:bg-comet-50 dark:hover:bg-comet-600 transition shadow-lg tooltip hover-sound"
+                                    :class="{ 'text-comet-500': wishlist.includes(product.name), 'text-gray-400 dark:text-gray-500': !wishlist.includes(product.name) }"
+                                    data-tooltip="Add to wishlist"
+                                    @click="toggleWishlist(product.name)"
+                                    :aria-label="wishlist.includes(product.name) ? 'Remove from wishlist' : 'Add to wishlist'"
+                                >
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                            <div class="absolute top-0 left-0 right-0 p-3 flex flex-wrap gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100 z-20">
+                                <template x-for="feature in product.features" :key="feature">
+                                    <span class="text-xs bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm text-gray-700 dark:text-gray-200 px-2 py-1 rounded-full" x-text="feature"></span>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-nebula-500 transition-colors mb-2 relative inline-block" x-text="product.name">
+                                <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-nebula-400 group-hover:w-full transition-all duration-300"></span>
+                            </h3>
+                            <div class="flex items-center mb-2">
+                                <div class="flex text-glow-500">
+                                    <template x-for="i in 5" :key="i">
+                                        <i :class="i <= Math.floor(product.rating) ? 'fas fa-star' : i <= product.rating ? 'fas fa-star-half-alt' : 'far fa-star'" class="text-sm"></i>
+                                    </template>
+                                </div>
+                                <span class="text-gray-500 dark:text-gray-400 text-sm ml-2" x-text="product.rating + ' (' + Math.floor(Math.random() * 50 + 10) + ')'"></span>
+                            </div>
+                            <div class="flex items-center mb-3">
+                                <span class="font-bold text-lg text-gray-900 dark:text-white">৳<span x-text="product.price.toLocaleString()"></span></span>
+                                <span class="line-through text-gray-400 dark:text-gray-500 text-sm ml-2">৳<span x-text="product.oldPrice.toLocaleString()"></span></span>
+                                <span 
+                                    class="ml-2 text-xs font-bold px-1.5 py-0.5 rounded-md" 
+                                    :class="{
+                                        'bg-red-100 text-red-600 dark:bg-red-600 dark:text-white': (product.oldPrice - product.price) / product.oldPrice > 0.2,
+                                        'bg-amber-100 text-amber-600 dark:bg-amber-600 dark:text-white': (product.oldPrice - product.price) / product.oldPrice <= 0.2
+                                    }"
+                                    x-text="Math.round((product.oldPrice - product.price) / product.oldPrice * 100) + '% OFF'"
+                                ></span>
+                            </div>
+                            <div class="flex space-x-3 mb-4 relative">
+                                <template x-for="(color, index) in product.colors" :key="color">
+                                    <button 
+                                        class="color-dot flex-shrink-0 cursor-pointer transform transition duration-300 hover:scale-125"
+                                        :class="['bg-' + color, {'scale-125 ring-2 ring-offset-2': product.name === hoveredProduct && index === 0}]"
+                                        @click="selectColor($event)"
+                                        :aria-label="'Select color ' + color"
+                                    ></button>
+                                </template>
+                            </div>
+                            <div class="space-y-2">
+                                <button 
+                                    class="add-to-cart w-full bg-gradient-to-r from-nebula-500 to-glow-500 hover:from-nebula-600 hover:to-glow-600 text-white py-3 px-4 rounded-full font-bold shadow-md transition transform hover:translate-y-1 hover:shadow-lg group flex items-center justify-center hover-sound"
+                                    @click="addToCart(product)"
+                                    aria-label="Add to cart"
+                                >
+                                    <span class="absolute rounded-full w-1 h-1 bg-white opacity-0 group-hover:w-full group-hover:h-full group-hover:opacity-30 transition-all duration-300 ease-out"></span>
+                                    <i class="fas fa-shopping-cart mr-2 group-hover:animate-bounce-once"></i>
+                                    <span>Add to Cart</span>
+                                </button>
+                                <div class="flex justify-between">
+                                    <button 
+                                        class="text-sm text-nebula-500 hover:text-nebula-700 dark:hover:text-nebula-400 transition hover-sound flex items-center"
+                                        @click="sizeGuideOpen = true"
+                                        aria-label="View size guide"
+                                    >
+                                        <i class="fas fa-ruler-combined mr-1"></i> Size Guide
+                                    </button>
+                                    <button 
+                                        class="text-sm text-nebula-500 hover:text-nebula-700 dark:hover:text-nebula-400 transition hover-sound flex items-center"
+                                        @click="previewProduct = product; previewOpen = true"
+                                        aria-label="View product details"
+                                    >
+                                        View Details <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+            <div class="text-center mt-16 relative">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="h-0.5 w-full max-w-3xl bg-gradient-to-r from-transparent via-gray-200 dark:via-gray-700 to-transparent"></div>
+                </div>
+                <br>
+                <button 
+                    id="load-more" 
+                    class="relative bg-white dark:bg-gray-700 border-2 border-nebula-400 text-nebula-500 dark:text-nebula-400 hover:text-white dark:hover:text-white px-12 py-4 rounded-full font-bold text-lg shadow-xl transition-all duration-300 overflow-hidden group hover-sound"
+                    :disabled="productsLoaded >= totalProducts"
+                    aria-label="Load more jerseys"
+                >
+                    <span class="absolute inset-0 w-0 bg-gradient-to-r from-nebula-500 to-glow-500 transition-all duration-500 ease-out group-hover:w-full"></span>
+                    <span class="absolute inset-0 w-full h-full flex items-center justify-center">
+                        <i class="fas fa-sparkles mr-2 group-hover:animate-twinkle"></i>
+                        <span class="relative">Discover More Jerseys</span>
+                        <i class="fas fa-wand-magic-sparkles ml-2 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                    </span>
+                </button>
+                <p class="text-gray-500 dark:text-gray-400 text-sm mt-4">Showing <span x-text="productsLoaded"></span> out of <span x-text="totalProducts"></span> vibrant jerseys</p>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        @keyframes ping-slow {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            70%, 100% { transform: scale(1.5); opacity: 0; }
+        }
+        @keyframes bounce-once {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-8px); }
+            60% { transform: translateY(-4px); }
+        }
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes gradient-text {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animate-gradient-text {
+            background-size: 200% auto;
+            animation: gradient-text 4s ease infinite;
+        }
+        .animate-bounce-once {
+            animation: bounce-once 1s;
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 3s infinite;
+        }
+        .animate-ping-slow {
+            animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        .animate-twinkle {
+            animation: twinkle 2s infinite;
+        }
+        .animation-delay-500 {
+            animation-delay: 500ms;
+        }
+        .animation-delay-700 {
+            animation-delay: 700ms;
+        }
+        .animation-delay-1000 {
+            animation-delay: 1000ms;
+        }
+        .animation-delay-1500 {
+            animation-delay: 1500ms;
+        }
+    </style>
+
+    <!-- Collections Carousel -->
+    <section id="collections" class="py-20 bg-moon-50 dark:bg-gray-800 moon-bg" role="region" aria-labelledby="collections-heading">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 id="collections-heading" class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white">Jersey Collections</h2>
+                <p class="text-gray-600 dark:text-gray-300 mt-4 max-w-2xl mx-auto">Explore our curated jersey lineups for every adventure and team spirit.</p>
+            </div>
+            <div class="relative mx-auto max-w-5xl" role="region" aria-label="Collections carousel">
+                <div class="flex justify-center mb-8 carousel-indicators">
+                    <button class="w-3 h-3 rounded-full mx-1 bg-nebula-300 indicator active" data-index="0" aria-label="Slide 1" aria-current="true"></button>
+                    <button class="w-3 h-3 rounded-full mx-1 bg-gray-300 dark:bg-gray-600 indicator" data-index="1" aria-label="Slide 2"></button>
+                    <button class="w-3 h-3 rounded-full mx-1 bg-gray-300 dark:bg-gray-600 indicator" data-index="2" aria-label="Slide 3"></button>
+                </div>
+                <div class="carousel-container overflow-hidden">
+                    <div class="carousel-track flex transition-transform duration-500 ease-in-out" id="carousel">
+                        <div class="min-w-full md:min-w-[33.333%] px-3">
+                            <div class="bg-white/90 dark:bg-gray-800/90 backdrop-blur-lg p-6 rounded-2xl shadow-xl hover:shadow-2xl transition duration-300">
+                                <div class="relative overflow-hidden rounded-xl">
+                                    <img src="images/4.png" alt="Barcelona Game Day" class="w-full h-58 object-cover rounded-xl mb-4 transition duration-300 hover:scale-105" loading="lazy">
+                                    <div class="absolute top-3 right-3 bg-nebula-500/80 text-white text-xs font-bold py-1 px-3 rounded-full backdrop-blur-sm">New Arrival</div>
+                                </div>
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white mt-4">Game Day</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Bold Barcelona jerseys for match days and victory cheers.</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-medium bg-nebula-100 text-nebula-600 px-3 py-1 rounded-full">Spring 2025</span>
+                                    <a href="#" class="text-nebula-500 font-semibold hover:text-nebula-600 dark:hover:text-nebula-400 inline-flex items-center group">
+                                        Explore <i class="fas fa-arrow-right ml-2 text-xs transition-transform duration-300 group-hover:translate-x-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="min-w-full md:min-w-[33.333%] px-3">
+                            <div class="bg-white/90 dark:bg-gray-800/90 backdrop-blur-lg p-6 rounded-2xl shadow-xl hover:shadow-2xl transition duration-300">
+                                <div class="relative overflow-hidden rounded-xl">
+                                    <img src="images/31.png" alt="Argentina Cool Kicks" class="w-full h-58 object-cover rounded-xl mb-4 transition duration-300 hover:scale-105" loading="lazy">
+                                    <div class="absolute top-3 right-3 bg-glow-500/80 text-white text-xs font-bold py-1 px-3 rounded-full backdrop-blur-sm">Casual Vibes</div>
+                                </div>
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white mt-4">Cool Kicks</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Relaxed Argentina jerseys for playground fun and chill days.</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-medium bg-glow-100 text-glow-600 px-3 py-1 rounded-full">Summer 2025</span>
+                                    <a href="#" class="text-nebula-500 font-semibold hover:text-nebula-600 dark:hover:text-nebula-400 inline-flex items-center group">
+                                        Explore <i class="fas fa-arrow-right ml-2 text-xs transition-transform duration-300 group-hover:translate-x-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="min-w-full md:min-w-[33.333%] px-3">
+                            <div class="bg-white/90 dark:bg-gray-800/90 backdrop-blur-lg p-6 rounded-2xl shadow-xl hover:shadow-2xl transition duration-300">
+                                <div class="relative overflow-hidden rounded-xl">
+                                    <img src="images/41.png" alt="Real Madrid Team Spirit" class="w-full h-58 object-cover rounded-xl mb-4 transition duration-300 hover:scale-105" loading="lazy">
+                                    <div class="absolute top-3 right-3 bg-moon-400/80 text-white text-xs font-bold py-1 px-3 rounded-full backdrop-blur-sm">Team Pride</div>
+                                </div>
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white mt-4">Team Spirit</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Custom Real Madrid jerseys to unite teams and jersey fans.</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-medium bg-moon-100 text-moon-600 px-3 py-1 rounded-full">Fall 2025</span>
+                                    <a href="#" class="text-nebula-500 font-semibold hover:text-nebula-600 dark:hover:text-nebula-400 inline-flex items-center group">
+                                        Explore <i class="fas fa-arrow-right ml-2 text-xs transition-transform duration-300 group-hover:translate-x-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="min-w-full md:min-w-[33.333%] px-3">
+                            <div class="bg-white/90 dark:bg-gray-800/90 backdrop-blur-lg p-6 rounded-2xl shadow-xl hover:shadow-2xl transition duration-300">
+                                <div class="relative overflow-hidden rounded-xl">
+                                    <img src="images/42.png" alt="Juventus Classic" class="w-full h-58 object-cover rounded-xl mb-4 transition duration-300 hover:scale-105" loading="lazy">
+                                    <div class="absolute top-3 right-3 bg-stardust-500/80 text-white text-xs font-bold py-1 px-3 rounded-full backdrop-blur-sm">Classic Style</div>
+                                </div>
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white mt-4">Juventus Classic</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Timeless Juventus jerseys for fans and collectors alike.</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-medium bg-stardust-100 text-stardust-600 px-3 py-1 rounded-full">Winter 2025</span>
+                                    <a href="#" class="text-nebula-500 font-semibold hover:text-nebula-600 dark:hover:text-nebula-400 inline-flex items-center group">
+                                        Explore <i class="fas fa-arrow-right ml-2 text-xs transition-transform duration-300 group-hover:translate-x-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="min-w-full md:min-w-[33.333%] px-3">
+                            <div class="bg-white/90 dark:bg-gray-800/90 backdrop-blur-lg p-6 rounded-2xl shadow-xl hover:shadow-2xl transition duration-300">
+                                <div class="relative overflow-hidden rounded-xl">
+                                    <img src="images/43.png" alt="PSG Elite" class="w-full h-58 object-cover rounded-xl mb-4 transition duration-300 hover:scale-105" loading="lazy">
+                                    <div class="absolute top-3 right-3 bg-comet-500/80 text-white text-xs font-bold py-1 px-3 rounded-full backdrop-blur-sm">Elite Edition</div>
+                                </div>
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white mt-4">Spain Elite</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Premium Spain jerseys for champions and trendsetters.</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-medium bg-comet-100 text-comet-600 px-3 py-1 rounded-full">Exclusive 2025</span>
+                                    <a href="#" class="text-nebula-500 font-semibold hover:text-nebula-600 dark:hover:text-nebula-400 inline-flex items-center group">
+                                        Explore <i class="fas fa-arrow-right ml-2 text-xs transition-transform duration-300 group-hover:translate-x-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button id="carousel-prev" class="absolute top-1/2 -left-4 transform -translate-y-1/2 bg-nebula-500 text-white p-3 rounded-full hover:bg-nebula-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-nebula-400 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed" aria-label="Previous slide">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button id="carousel-next" class="absolute top-1/2 -right-4 transform -translate-y-1/2 bg-nebula-500 text-white p-3 rounded-full hover:bg-nebula-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-nebula-400 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed" aria-label="Next slide">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    
+
+
+    
+
+
+
+
+
+
+    
+
+<!-- Customer Reviews Section -->
+<section id="customer-reviews" class="py-20 bg-gradient-to-r from-moon-50 to-glow-50">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-900">What Our Customers Say</h2>
+            <p class="text-xl text-gray-600 mt-4 max-w-3xl mx-auto">Hear from our happy customers about their experience with JerseyJoy!</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Review Card 1 -->
+            <div class="review-card bg-white/90 p-6 rounded-2xl shadow-xl transform transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
+                <div class="flex items-center mb-4">
+                    <img src="https://i.pravatar.cc/40" alt="Customer" class="rounded-full mr-3 w-10 h-10" />
+                    <div class="ml-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Emily R.</h3>
+                        <p class="text-sm text-gray-600">Mom of 2</p>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-600 mb-4">The jerseys are vibrant and eco-friendly! My kids love them, and the quality is amazing.</p>
+                <div class="flex text-glow-500">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+            </div>
+            <!-- Review Card 2 -->
+            <div class="review-card bg-white/90 p-6 rounded-2xl shadow-xl transform transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
+                <div class="flex items-center mb-4">
+                    <img src="https://i.pravatar.cc/42" alt="Customer" class="rounded-full mr-3 w-10 h-10" />
+                    <div class="ml-4">
+                        <h3 class="text-lg font-semibold text-gray-900">James K.</h3>
+                        <p class="text-sm text-gray-600">Soccer Coach</p>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-600 mb-4">Our team jerseys were a hit! The kids felt like pros, and the customization options were fantastic.</p>
+                <div class="flex text-glow-500">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                </div>
+            </div>
+            <!-- Review Card 3 -->
+            <div class="review-card bg-white/90 p-6 rounded-2xl shadow-xl transform transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
+                <div class="flex items-center mb-4">
+                    <img src="https://i.pravatar.cc/41" alt="Customer" class="rounded-full mr-3 w-10 h-10" />
+                    <div class="ml-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Sophia L.</h3>
+                        <p class="text-sm text-gray-600">Happy Customer</p>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-600 mb-4">The ordering process was smooth, and the jerseys arrived on time. Highly recommend JerseyJoy!</p>
+                <div class="flex text-glow-500">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- Cart Modal -->
+<div id="cart-modal" class="modal fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-lg shadow-2xl p-8 rounded-t-3xl z-50 max-h-[85vh] overflow-y-auto" :class="{ 'active': cartOpen }" x-show="cartOpen">
+    <div class="flex justify-between items-center mb-8">
+        <h3 class="text-3xl font-bold text-gray-900">Your Team Cart</h3>
+        <button @click="cartOpen = false" class="hover-sound"><i class="fas fa-times text-2xl text-gray-600 hover:text-comet-500"></i></button>
+    </div>
+    <div class="space-y-6">
+        <template x-for="(item, index) in cart" :key="item.name">
+            <div class="flex justify-between items-center border-b py-4">
+                <div class="flex items-center space-x-4">
+                    <img :src="item.image" :alt="item.name" class="w-16 h-16 object-cover rounded-lg">
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-900" x-text="item.name"></h4>
+                        <p class="text-sm text-gray-600">৳<span x-text="(item.price * item.quantity).toLocaleString()"></span></p>
+                        <div class="flex items-center space-x-2 mt-1">
+                            <button @click="cart[index].quantity--; if (cart[index].quantity === 0) cart.splice(index, 1); localStorage.setItem('cart', JSON.stringify(cart))" class="bg-gray-200 px-2 py-1 rounded hover-sound">-</button>
+                            <span x-text="item.quantity"></span>
+                            <button @click="cart[index].quantity++; localStorage.setItem('cart', JSON.stringify(cart))" class="bg-gray-200 px-2 py-1 rounded hover-sound">+</button>
+                        </div>
+                    </div>
+                </div>
+                <button @click="cart.splice(index, 1); localStorage.setItem('cart', JSON.stringify(cart))" class="text-comet-500 hover:text-comet-700 hover-sound"><i class="fas fa-trash"></i></button>
+            </div>
+        </template>
+    </div>
+    <div class="mt-8">
+        <p class="text-xl font-semibold text-gray-900">Total: ৳<span x-text="cart.reduce((sum, item) => sum + item.price * item.quantity, 0).toLocaleString()"></span></p>
+        <p class="text-sm text-gray-600 mt-2">Team Points: <span x-text="rewardPoints"></span></p>
+        <button class="bg-gradient-to-r from-nebula-500 to-glow-500 text-white px-8 py-4 rounded-full font-bold w-full mt-4 hover:from-nebula-600 hover:to-glow-600 animate-twinkle hover-sound">
+            Proceed to Checkout
+        </button>
+    </div>
+</div>
+
+<!-- Product Preview Modal -->
+<div id="preview-modal" class="fixed inset-0 z-50 overflow-y-auto" x-show="previewOpen" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity" @click="previewOpen = false"></div>
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
+            <div class="absolute top-0 right-0 pt-4 pr-4">
+                <button @click="previewOpen = false" class="text-gray-400 hover:text-gray-600 transition focus:outline-none focus:ring-2 focus:ring-nebula-400 focus:ring-offset-2 rounded-full p-1">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="sm:flex sm:items-start">
+                <div class="w-full">
+                    <div class="relative">
+                        <img :src="previewProduct?.image" :alt="previewProduct?.name" class="w-full h-64 object-cover">
+                        <div class="absolute top-4 left-4" x-show="previewProduct?.badge">
+                            <span class="badge" :class="{
+                                'bg-nebula-500': previewProduct?.badge === 'New',
+                                'bg-glow-500': previewProduct?.badge === '20% Off',
+                                'bg-moon-500': previewProduct?.badge === 'Best Seller',
+                                'bg-stardust-500': previewProduct?.badge === 'Eco-Friendly'
+                            }" x-text="previewProduct?.badge"></span>
+                        </div>
+                    </div>
+                    <div class="px-6 pt-5 pb-6">
+                        <h3 class="text-2xl font-bold text-gray-900" x-text="previewProduct?.name"></h3>
+                        <div class="flex items-center mt-2 mb-4">
+                            <div class="flex text-glow-500">
+                                <template x-for="i in 5" :key="i">
+                                    <i :class="i <= Math.floor(previewProduct?.rating) ? 'fas fa-star' : i <= previewProduct?.rating ? 'fas fa-star-half-alt' : 'far fa-star'"></i>
+                                </template>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2" x-text="previewProduct?.rating + ' (' + Math.floor(Math.random() * 50 + 10) + ')'"></span>
+                        </div>
+                        <div class="flex justify-between items-center mb-5">
+                            <div>
+                                <p class="text-2xl font-bold text-gray-900">৳<span x-text="previewProduct?.price.toLocaleString()"></span></p>
+                                <p class="text-sm text-gray-500">
+                                    <span class="line-through" x-text="'৳' + previewProduct?.oldPrice.toLocaleString()"></span>
+                                    <span class="text-red-500 ml-1" x-text="Math.round((1 - previewProduct?.price / previewProduct?.oldPrice) * 100) + '% off'"></span>
+                                </p>
+                            </div>
+                            <span class="text-sm bg-green-100 text-green-800 px-2 py-1 rounded-full flex items-center"><i class="fas fa-check-circle mr-1"></i> In Stock</span>
+                        </div>
+                        <div class="mb-5">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Colors</label>
+                            <div class="flex space-x-3">
+                                <template x-for="color in previewProduct?.colors" :key="color">
+                                    <span class="color-dot cursor-pointer" :class="'bg-' + color" @click="selectColor($event)"></span>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="mb-6" x-data="{ selectedSize: 'M' }">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="block text-sm font-medium text-gray-700">Size</label>
+                                <button class="text-xs text-nebula-500 hover:text-nebula-600" @click="$dispatch('open-size-guide')">Size Guide</button>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button 
+                                    class="size-btn" 
+                                    :class="{ 'selected': selectedSize === 'S' }" 
+                                    @click="selectedSize = 'S'"
+                                >S</button>
+                                <button 
+                                    class="size-btn" 
+                                    :class="{ 'selected': selectedSize === 'M' }" 
+                                    @click="selectedSize = 'M'"
+                                >M</button>
+                                <button 
+                                    class="size-btn" 
+                                    :class="{ 'selected': selectedSize === 'L' }" 
+                                    @click="selectedSize = 'L'"
+                                >L</button>
+                                <button 
+                                    class="size-btn" 
+                                    :class="{ 'selected': selectedSize === 'XL' }" 
+                                    @click="selectedSize = 'XL'"
+                                >XL</button>
+                            </div>
+                        </div>
+                        <div class="flex space-x-4">
+                            <button 
+                                class="flex-1 bg-gradient-to-r from-nebula-500 to-glow-500 hover:from-nebula-600 hover:to-glow-600 text-white py-3 rounded-full font-bold transition-all duration-300 hover:shadow-lg hover-sound"
+                                @click="addToCart(previewProduct)"
+                            >
+                                <i class="fas fa-shopping-cart mr-2"></i> Add to Cart
+                            </button>
+                            <button 
+                                class="w-12 h-12 rounded-full bg-white text-comet-500 flex items-center justify-center hover:bg-comet-50 transition shadow-lg hover-sound"
+                                :class="{ 'text-comet-500': wishlist.includes(previewProduct?.name), 'text-gray-400': !wishlist.includes(previewProduct?.name) }"
+                                @click="toggleWishlist(previewProduct?.name)"
+                            >
+                                <i class="fas fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="mt-6">
+                            <h4 class="text-sm font-medium text-gray-700">Features</h4>
+                            <ul class="mt-2 space-y-1 text-sm text-gray-600">
+                                <template x-for="feature in previewProduct?.features" :key="feature">
+                                    <li class="flex items-center">
+                                        <i class="fas fa-check-circle text-nebula-500 mr-2"></i>
+                                        <span x-text="feature"></span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Size Guide Modal -->
+<div id="size-guide-modal" class="fixed inset-0 z-50 overflow-y-auto" x-show="sizeGuideOpen" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity" @click="sizeGuideOpen = false"></div>
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
+            <div class="absolute top-0 right-0 pt-4 pr-4">
+                <button @click="sizeGuideOpen = false" class="text-gray-400 hover:text-gray-600 transition focus:outline-none focus:ring-2 focus:ring-nebula-400 focus:ring-offset-2 rounded-full p-1 hover-sound">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="sm:flex sm:items-start">
+                <div class="w-full p-6">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Jersey Size Guide</h3>
+                    <p class="text-sm text-gray-600 mb-6">Find the perfect fit for your young champion!</p>
+                    <table class="w-full text-sm text-gray-700">
+                        <thead>
+                            <tr class="bg-nebula-100">
+                                <th class="py-2 px-4 text-left font-semibold">Size</th>
+                                <th class="py-2 px-4 text-left font-semibold">Age</th>
+                                <th class="py-2 px-4 text-left font-semibold">Chest (in)</th>
+                                <th class="py-2 px-4 text-left font-semibold">Length (in)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b">
+                                <td class="py-2 px-4">S</td>
+                                <td class="py-2 px-4">3-5Y</td>
+                                <td class="py-2 px-4">22-24</td>
+                                <td class="py-2 px-4">18-20</td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-2 px-4">M</td>
+                                <td class="py-2 px-4">6-8Y</td>
+                                <td class="py-2 px-4">24-26</td>
+                                <td class="py-2 px-4">20-22</td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-2 px-4">L</td>
+                                <td class="py-2 px-4">9-11Y</td>
+                                <td class="py-2 px-4">26-28</td>
+                                <td class="py-2 px-4">22-24</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2 px-4">XL</td>
+                                <td class="py-2 px-4">12-14Y</td>
+                                <td class="py-2 px-4">28-30</td>
+                                <td class="py-2 px-4">24-26</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="text-xs text-gray-500 mt-4">* Measurements are approximate. Contact us for personalized fitting advice.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-gradient-to-b from-moon-900 to-gray-900 text-white py-16 relative overflow-hidden">
+    <div class="absolute inset-0 -z-10">
+        <div class="absolute top-0 left-0 w-64 h-64 bg-nebula-500/20 rounded-full filter blur-3xl animate-float"></div>
+        <div class="absolute bottom-0 right-0 w-80 h-80 bg-glow-500/20 rounded-full filter blur-3xl animate-float animation-delay-1000"></div>
+    </div>
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div>
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="bg-gradient-to-r from-nebula-500 to-glow-500 text-white px-6 py-2 rounded-full shadow-2xl">
+                        <span class="text-2xl font-extrabold">Joy</span>
+                    </div>
+                    <span class="text-3xl font-bold">Jersey</span>
+                </div>
+                <p class="text-gray-300 text-sm mb-4">Bringing vibrant, eco-friendly jerseys to spark team spirit and fun for kids.</p>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-300 hover:text-nebula-400 hover-sound"><i class="fab fa-facebook-f text-lg"></i></a>
+                    <a href="#" class="text-gray-300 hover:text-nebula-400 hover-sound"><i class="fab fa-twitter text-lg"></i></a>
+                    <a href="#" class="text-gray-300 hover:text-nebula-400 hover-sound"><i class="fab fa-instagram text-lg"></i></a>
+                    <a href="#" class="text-gray-300 hover:text-nebula-400 hover-sound"><i class="fab fa-pinterest text-lg"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-xl font-semibold mb-6">Quick Links</h4>
+                <ul class="space-y-3 text-gray-300 text-sm">
+                    <li><a href="#" class="hover:text-nebula-400 hover-sound">Home</a></li>
+                    <li><a href="#products" class="hover:text-nebula-400 hover-sound">Shop</a></li>
+                    <li><a href="#collections" class="hover:text-nebula-400 hover-sound">Collections</a></li>
+                    <li><a href="#design-lab" class="hover:text-nebula-400 hover-sound">Design Lab</a></li>
+                    <li><a href="#" class="hover:text-nebula-400 hover-sound">Contact Us</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-xl font-semibold mb-6">Support</h4>
+                <ul class="space-y-3 text-gray-300 text-sm">
+                    <li><a href="#" class="hover:text-nebula-400 hover-sound">FAQs</a></li>
+                    <li><a href="#" class="hover:text-nebula-400 hover-sound">Shipping & Returns</a></li>
+                    <li><a href="#" class="hover:text-nebula-400 hover-sound">Size Guide</a></li>
+                    <li><a href="#" class="hover:text-nebula-400 hover-sound">Privacy Policy</a></li>
+                    <li><a href="#" class="hover:text-nebula-400 hover-sound">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-xl font-semibold mb-6">Newsletter</h4>
+                <p class="text-gray-300 text-sm mb-4">Join our team for exclusive offers and jersey updates!</p>
+                <form class="flex">
+                    <input type="email" placeholder="Your email" class="w-full p-3 rounded-l-full bg-gray-800 text-gray-300 focus:outline-none focus:ring-2 focus:ring-nebula-400">
+                    <button type="submit" class="bg-nebula-500 text-white px-6 py-3 rounded-r-full hover:bg-nebula-600 hover-sound">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="mt-12 pt-8 border-t border-gray-800 text-center">
+            <p class="text-gray-400 text-sm">&copy; 2025 yamin401533. All rights reserved.</p>
+        </div>
+    </div>
+    
+</footer>
+
+<!-- JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Register GSAP Plugins
+            if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+              gsap.registerPlugin(ScrollTrigger);
+            } else {
+              console.warn('GSAP or ScrollTrigger not loaded.');
+            }
+          
+            // Utility Functions
+            const playSound = (type) => {
+              const sounds = {
+                'add-to-cart': 'https://cdn.pixabay.com/audio/2022/03/10/audio_5b8b3a7d5d.mp3',
+                wishlist: 'https://cdn.pixabay.com/audio/2022/03/10/audio_3f3f3f3f3f.mp3',
+                hover: 'https://cdn.pixabay.com/audio/2022/03/10/audio_3f3f3f3f3f.mp3',
+              };
+              if (sounds[type]) {
+                const audio = new Audio(sounds[type]);
+                audio.play().catch((error) => console.warn(`Audio playback failed for ${type}:`, error));
+              }
+            };
+          
+            // GSAP Animations
+            const initializeAnimations = () => {
+              // Hero Section Animation
+              gsap.from('.hero-section', {
+                opacity: 0,
+                y: 50,
+                duration: 1.5,
+                ease: 'power3.out',
+              });
+          
+              // Product Cards Animation
+              gsap.from('.product-card', {
+                scrollTrigger: {
+                  trigger: '#products',
+                  start: 'top 80%',
+                  toggleActions: 'play none none none',
+                },
+                opacity: 0,
+                y: 100,
+                duration: 0.8,
+                stagger: 0.2,
+                ease: 'power2.out',
+              });
+          
+              // Activity Cards Animation (Jersey Design Lab)
+              gsap.from('.activity-card', {
+                scrollTrigger: {
+                  trigger: '#design-lab',
+                  start: 'top 80%',
+                  toggleActions: 'play none none none',
+                },
+                opacity: 0,
+                scale: 0.9,
+                duration: 0.8,
+                stagger: 0.2,
+                ease: 'back.out(1.7)',
+              });
+          
+              // Footer Animation
+              gsap.from('footer', {
+                scrollTrigger: {
+                  trigger: 'footer',
+                  start: 'top 90%',
+                  toggleActions: 'play none none none',
+                },
+                opacity: 0,
+                y: 50,
+                duration: 1,
+                ease: 'power3.out',
+              });
+            };
+          
+            // Carousel Logic for Collections Section
+            const initializeCarousel = () => {
+              const carousel = document.getElementById('carousel');
+              const prevBtn = document.getElementById('carousel-prev');
+              const nextBtn = document.getElementById('carousel-next');
+              const indicators = document.querySelectorAll('.indicator');
+              let currentIndex = 0;
+              const totalItems = indicators.length || 3;
+          
+              if (!carousel || !prevBtn || !nextBtn || !indicators.length) {
+                console.warn('Carousel elements not found.');
+                return;
+              }
+          
+              const updateCarousel = () => {
+                const translateX = window.innerWidth < 768 ? -currentIndex * 100 : -currentIndex * (100 / 3);
+                carousel.style.transform = `translateX(${translateX}%)`;
+                indicators.forEach((indicator, index) => {
+                  indicator.classList.toggle('bg-nebula-500', index === currentIndex);
+                  indicator.classList.toggle('bg-gray-300', index !== currentIndex);
+                  indicator.setAttribute('aria-current', index === currentIndex);
+                });
+                prevBtn.disabled = currentIndex === 0;
+                nextBtn.disabled = currentIndex === totalItems - 1;
+              };
+          
+              nextBtn.addEventListener('click', () => {
+                if (currentIndex < totalItems - 1) {
+                  currentIndex++;
+                  updateCarousel();
+                }
+              });
+          
+              prevBtn.addEventListener('click', () => {
+                if (currentIndex > 0) {
+                  currentIndex--;
+                  updateCarousel();
+                }
+              });
+          
+              indicators.forEach((indicator, index) => {
+                indicator.addEventListener('click', () => {
+                  currentIndex = index;
+                  updateCarousel();
+                });
+              });
+          
+              // Auto-Play Carousel
+              let autoPlayInterval = setInterval(() => {
+                currentIndex = currentIndex < totalItems - 1 ? currentIndex + 1 : 0;
+                updateCarousel();
+              }, 5000);
+          
+              // Pause Auto-Play on Hover
+              const carouselContainer = carousel.parentElement;
+              carouselContainer.addEventListener('mouseenter', () => clearInterval(autoPlayInterval));
+              carouselContainer.addEventListener('mouseleave', () => {
+                autoPlayInterval = setInterval(() => {
+                  currentIndex = currentIndex < totalItems - 1 ? currentIndex + 1 : 0;
+                  updateCarousel();
+                }, 5000);
+              });
+          
+              // Update on Resize
+              window.addEventListener('resize', updateCarousel);
+            };
+          
+            // Load More Button for Products
+            const initializeLoadMore = () => {
+              const loadMoreBtn = document.getElementById('load-more');
+              const productGrid = document.getElementById('product-grid');
+              let productsLoaded = 8;
+              const totalProducts = 20;
+          
+              if (!loadMoreBtn || !productGrid) {
+                console.warn('Load more elements not found.');
+                return;
+              }
+          
+              loadMoreBtn.addEventListener('click', () => {
+                const newProducts = [
+                  {
+                    name: 'Cosmic Kick Jersey',
+                    price: 1690,
+                    oldPrice: 2090,
+                    colors: ['nebula-500', 'glow-500', 'stardust-500'],
+                    category: 'Sports',
+                    badge: 'New',
+                    image: 'images/19.png',
+                    age: '5-9Y',
+                    rating: 4.5,
+                    features: ['Breathable Fabric', 'Vivid Prints', 'Flexible Fit'],
+                    team: 'Custom',
+                  },
+                  {
+                    name: 'Barca White Jersey',
+                    price: 1590,
+                    oldPrice: 1990,
+                    colors: ['glow-400', 'comet-light', 'moon-300'],
+                    category: 'Casual',
+                    badge: 'Popular',
+                    image: 'images/20.png',
+                    age: '4-7Y',
+                    rating: 4.6,
+                    features: ['Soft Cotton', 'Colorful Patterns', 'Easy Wash'],
+                    team: 'Custom',
+                  },
+                  {
+                    name: 'Bangladesh Cricket Jersey',
+                    price: 1590,
+                    oldPrice: 1990,
+                    colors: ['glow-400', 'comet-light', 'moon-300'],
+                    category: 'Casual',
+                    badge: 'Popular',
+                    image: 'images/50.png',
+                    age: '4-7Y',
+                    rating: 4.6,
+                    features: ['Soft Cotton', 'Colorful Patterns', 'Easy Wash'],
+                    team: 'Custom',
+                  },
+                  {
+                    name: 'Barca blue Jersey',
+                    price: 1590,
+                    oldPrice: 1990,
+                    colors: ['glow-400', 'comet-light', 'moon-300'],
+                    category: 'Casual',
+                    badge: 'Popular',
+                    image: 'images/16.png',
+                    age: '4-7Y',
+                    rating: 4.6,
+                    features: ['Soft Cotton', 'Colorful Patterns', 'Easy Wash'],
+                    team: 'Custom',
+                  },
+                {
+                    name: 'Barça Dynamic Jersey',
+                    price: 1790,
+                    oldPrice: 2290,
+                    colors: ['nebula-500', 'glow-500', 'moon-500'],
+                    category: 'Sports',
+                    badge: 'New',
+                    image: 'images/6.png',
+                    age: '5-9Y',
+                    rating: 4.7,
+                    features: ['Breathable Fabric', 'Dynamic Fit', 'Bold Design'],
+                    team: 'Barcelona'
+                },
+                {
+                    name: 'Barça Energy Jersey',
+                    price: 1690,
+                    oldPrice: 2090,
+                    colors: ['nebula-400', 'glow-400', 'stardust-400'],
+                    category: 'Sports',
+                    badge: 'Trending',
+                    image: 'images/7.png',
+                    age: '6-10Y',
+                    rating: 4.6,
+                    features: ['Eco-Friendly Fabric', 'Quick-Dry', 'Vivid Colors'],
+                    team: 'Barcelona'
+                },
+                {
+                    name: 'Barça Star Jersey',
+                    price: 1890,
+                    oldPrice: 2390,
+                    colors: ['nebula-600', 'glow-600', 'stardust-dark'],
+                    category: 'Sports',
+                    badge: 'Popular',
+                    image: 'images/27.png',
+                    age: '7-12Y',
+                    rating: 4.8,
+                    features: ['Premium Material', 'UV Protection', 'Dynamic Stripes'],
+                    team: 'Barcelona'
+                },
+                {
+                    name: 'Classic Team Jersey',
+                    price: 1490,
+                    oldPrice: 1890,
+                    colors: ['stardust-500', 'comet-500', 'nebula-300'],
+                    category: 'Casual',
+                    badge: 'Limited',
+                    image: 'images/38.png',
+                    age: '4-8Y',
+                    rating: 4.5,
+                    features: ['Soft Cotton', 'Relaxed Fit', 'Easy Wash'],
+                    team: 'General'
+                },
+                {
+                    name: 'FC Bayern Jersey',
+                    price: 1790,
+                    oldPrice: 2290,
+                    colors: ['nebula-500', 'glow-500', 'moon-500'],
+                    category: 'Team',
+                    badge: 'New',
+                    image: 'images/53.png',
+                    age: '6-10Y',
+                    rating: 4.7,
+                    features: ['Breathable Fabric', 'Dynamic Fit', 'Bold Design'],
+                    team: 'FC Bayern'
+                },
+                {
+                    name: 'Inter Miami Jersey',
+                    price: 1690,
+                    oldPrice: 2090,
+                    colors: ['nebula-400', 'glow-400', 'stardust-400'],
+                    category: 'Team',
+                    badge: 'Trending',
+                    image: 'images/54.png',
+                    age: '5-9Y',
+                    rating: 4.6,
+                    features: ['Eco-Friendly Fabric', 'Quick-Dry', 'Vivid Colors'],
+                    team: 'Inter Miami'
+                },
+                {
+                    name: 'Barça Elite Jersey',
+                    price: 1890,
+                    oldPrice: 2390,
+                    colors: ['nebula-600', 'glow-600', 'stardust-dark'],
+                    category: 'Sports',
+                    badge: 'Popular',
+                    image: 'images/8.png',
+                    age: '7-12Y',
+                    rating: 4.8,
+                    features: ['Premium Material', 'UV Protection', 'Dynamic Stripes'],
+                    team: 'Barcelona'
+                },
+                {
+                    name: 'Barça Classic Jersey',
+                    price: 1490,
+                    oldPrice: 1890,
+                    colors: ['stardust-500', 'comet-500', 'nebula-300'],
+                    category: 'Casual',
+                    badge: 'Limited',
+                    image: 'images/22.png',
+                    age: '4-8Y',
+                    rating: 4.5,
+                    features: ['Soft Cotton', 'Relaxed Fit', 'Easy Wash'],
+                    team: 'Barcelona'
+                }
+                ];
+          
+                newProducts.slice(0, Math.min(16, totalProducts - productsLoaded)).forEach((product) => {
+                  const productCard = document.createElement('div');
+                  productCard.className = 'product-card p-6 relative group';
+                  productCard.setAttribute('data-category', product.category);
+                  productCard.setAttribute('role', 'article');
+                  productCard.setAttribute('aria-label', product.name);
+                  productCard.innerHTML = `
+                    <div class="absolute -top-2 -left-2 z-10 animate-bounce-slow">
+                      <span class="badge relative flex items-center justify-center w-16 h-16 bg-${
+                        product.badge === 'New' ? 'nebula-500' : 'glow-500'
+                      }">
+                        <div class="absolute inset-0 rounded-full bg-white/10 dark:bg-gray-800/10 animate-ping-slow opacity-70"></div>
+                        <div class="w-16 h-16 flex items-center justify-center rounded-full transform rotate-12 text-xs font-extrabold text-white shadow-lg">
+                          <span class="transform -rotate-12">${product.badge}</span>
+                        </div>
+                      </span>
+                    </div>
+                    <span class="age-tag absolute top-3 right-3 z-10 bg-gradient-to-r from-glow-400 to-glow-500 text-white px-3 py-1 rounded-full font-bold shadow-md transform rotate-3">${
+                      product.age
+                    }</span>
+                    <div class="relative overflow-hidden rounded-2xl mb-5 h-64 shadow-inner">
+                      <div class="absolute inset-0 bg-gradient-to-t from-gray-900/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity z-10"></div>
+                      <img src="${
+                        product.image
+                      }" alt="${product.name}" class="w-full h-full object-cover transition-all duration-700 ease-in-out transform group-hover:scale-110" loading="lazy">
+                      <div class="absolute bottom-0 left-0 right-0 p-4 flex justify-center space-x-3 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out z-20">
+                        <button class="w-12 h-12 rounded-full bg-white dark:bg-gray-700 text-nebula-500 dark:text-nebula-400 flex items-center justify-center hover:bg-nebula-50 dark:hover:bg-nebula-600 transition shadow-lg tooltip hover-sound" data-tooltip="Quick view" @click="previewProduct = ${JSON.stringify(
+                    product
+                  )}; previewOpen = true" aria-label="Quick view">
+                          <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="w-12 h-12 rounded-full bg-white dark:bg-gray-700 text-glow-500 dark:text-glow-400 flex items-center justify-center hover:bg-glow-50 dark:hover:bg-glow-600 transition shadow-lg tooltip hover-sound" data-tooltip="Add to cart" @click="addToCart(${JSON.stringify(
+                    product
+                  )})" aria-label="Add to cart">
+                          <i class="fas fa-shopping-cart"></i>
+                        </button>
+                        <button class="w-12 h-12 rounded-full bg-white dark:bg-gray-700 flex items-center justify-center hover:bg-comet-50 dark:hover:bg-comet-600 transition shadow-lg tooltip hover-sound" :class="{ 'text-comet-500': wishlist.includes('${
+                          product.name
+                        }'), 'text-gray-400 dark:text-gray-500': !wishlist.includes('${
+                    product.name
+                  }') }" data-tooltip="Add to wishlist" @click="toggleWishlist('${
+                    product.name
+                  }')" aria-label="Add to wishlist">
+                          <i class="fas fa-heart"></i>
+                        </button>
+                      </div>
+                      <div class="absolute top-0 left-0 right-0 p-3 flex flex-wrap gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100 z-20">
+                        ${product.features
+                          .map(
+                            (feature) =>
+                              `<span class="text-xs bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm text-gray-700 dark:text-gray-200 px-2 py-1 rounded-full">${feature}</span>`
+                          )
+                          .join('')}
+                      </div>
+                    </div>
+                    <div class="relative">
+                      <h3 class="text-xl font-bold text-gray-900 group-hover:text-nebula-500 transition-colors mb-2 relative inline-block">${
+                        product.name
+                      }<span class="absolute bottom-0 left-0 w-0 h-0.5 bg-nebula-400 group-hover:w-full transition-all duration-300"></span></h3>
+                      <div class="flex items-center mb-2">
+                        <div class="flex text-glow-500">
+                          ${Array(5)
+                            .fill()
+                            .map(
+                              (_, i) =>
+                                `<i class="${
+                                  i < Math.floor(product.rating)
+                                    ? 'fas fa-star'
+                                    : i < product.rating
+                                    ? 'fas fa-star-half-alt'
+                                    : 'far fa-star'
+                                } text-sm"></i>`
+                            )
+                            .join('')}
+                        </div>
+                        <span class="text-gray-500 dark:text-gray-400 text-sm ml-2">${
+                          product.rating
+                        } (${Math.floor(Math.random() * 50 + 10)})</span>
+                      </div>
+                      <div class="flex items-center mb-3">
+                        <span class="font-bold text-lg text-gray-900">৳${product.price.toLocaleString()}</span>
+                        <span class="line-through text-gray-400 dark:text-gray-500 text-sm ml-2">৳${product.oldPrice.toLocaleString()}</span>
+                        <span class="ml-2 text-xs font-bold px-1.5 py-0.5 rounded-md ${
+                          (product.oldPrice - product.price) / product.oldPrice > 0.2
+                            ? 'bg-red-100 text-red-600 dark:bg-red-600 dark:text-white'
+                            : 'bg-amber-100 text-amber-600 dark:bg-amber-600 dark:text-white'
+                        }">${Math.round(
+                    ((product.oldPrice - product.price) / product.oldPrice) * 100
+                  )}% OFF</span>
+                      </div>
+                      <div class="flex space-x-3 mb-4 relative">
+                        ${product.colors
+                          .map(
+                            (color, index) =>
+                              `<button class="color-dot flex-shrink-0 cursor-pointer transform transition duration-300 hover:scale-125 bg-${color} ${
+                                index === 0 ? 'scale-125 ring-2 ring-offset-2' : ''
+                              }" @click="selectColor($event)" aria-label="Select color ${color}"></button>`
+                          )
+                          .join('')}
+                      </div>
+                      <div class="space-y-2">
+                        <button class="add-to-cart w-full bg-gradient-to-r from-nebula-500 to-glow-500 hover:from-nebula-600 hover:to-glow-600 text-white py-3 px-4 rounded-full font-bold shadow-md transition transform hover:translate-y-1 hover:shadow-lg group flex items-center justify-center hover-sound" @click="addToCart(${JSON.stringify(
+                    product
+                  )})" aria-label="Add to cart">
+                          <span class="absolute rounded-full w-1 h-1 bg-white opacity-0 group-hover:w-full group-hover:h-full group-hover:opacity-30 transition-all duration-300 ease-out"></span>
+                          <i class="fas fa-shopping-cart mr-2 group-hover:animate-bounce-once"></i>
+                          <span>Add to Cart</span>
+                        </button>
+                        <div class="flex justify-between">
+                          <button class="text-sm text-nebula-500 hover:text-nebula-700 dark:hover:text-nebula-400 transition hover-sound flex items-center" @click="sizeGuideOpen = true" aria-label="View size guide">
+                            <i class="fas fa-ruler-combined mr-1"></i> Size Guide
+                          </button>
+                          <button class="text-sm text-nebula-500 hover:text-nebula-700 dark:hover:text-nebula-400 transition hover-sound flex items-center" @click="previewProduct = ${JSON.stringify(
+                    product
+                  )}; previewOpen = true" aria-label="View product details">
+                            View Details <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                  productGrid.appendChild(productCard);
+                  productsLoaded++;
+          
+                  // Animate new product
+                  gsap.from(productCard, {
+                    opacity: 0,
+                    y: 50,
+                    duration: 0.5,
+                    ease: 'power2.out',
+                  });
+                });
+          
+                // Update button state
+                if (productsLoaded >= totalProducts) {
+                  loadMoreBtn.textContent = 'All Jerseys Loaded';
+                  loadMoreBtn.disabled = true;
+                  loadMoreBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                  loadMoreBtn.querySelector('span.relative').textContent = `Discover More Jerseys (${productsLoaded}/${totalProducts})`;
+                }
+              });
+            };
+          
+            // Back-to-Top Button
+            const initializeBackToTop = () => {
+              const backToTopBtn = document.createElement('button');
+              backToTopBtn.className = 'back-to-top';
+              backToTopBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+              backToTopBtn.setAttribute('aria-label', 'Back to top');
+              document.body.appendChild(backToTopBtn);
+          
+              const toggleBackToTop = () => {
+                backToTopBtn.classList.toggle('visible', window.scrollY > 300);
+              };
+          
+              backToTopBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              });
+          
+              window.addEventListener('scroll', toggleBackToTop);
+            };
+          
+            // Accessibility Enhancements
+            const initializeAccessibility = () => {
+              // Modal Focus Management
+              const modals = document.querySelectorAll('#cart-modal, #preview-modal, #size-guide-modal');
+              modals.forEach((modal) => {
+                modal.addEventListener('keydown', (e) => {
+                  if (e.key === 'Escape') {
+                    modal.__x.$data.cartOpen = false;
+                    modal.__x.$data.previewOpen = false;
+                    modal.__x.$data.sizeGuideOpen = false;
+                  }
+                });
+          
+                modal.addEventListener('focusin', (e) => {
+                  const focusableElements = modal.querySelectorAll(
+                    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+                  );
+                  const firstElement = focusableElements[0];
+                  const lastElement = focusableElements[focusableElements.length - 1];
+          
+                  if (!modal.contains(e.target)) {
+                    firstElement.focus();
+                  }
+                });
+              });
+          
+              // Smooth Scroll for Anchor Links
+              document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+                anchor.addEventListener('click', (e) => {
+                  e.preventDefault();
+                  const target = document.querySelector(anchor.getAttribute('href'));
+                  if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }
+                });
+              });
+            };
+          
+            // Hover Sound Effects
+            const initializeHoverSounds = () => {
+              document.querySelectorAll('.hover-sound').forEach((element) => {
+                element.addEventListener('mouseenter', () => playSound('hover'));
+              });
+            };
+          
+            // Initialize All Features
+            const init = () => {
+              initializeAnimations();
+              initializeCarousel();
+              initializeLoadMore();
+              initializeBackToTop();
+              initializeAccessibility();
+              initializeHoverSounds();
+          
+              // AOS Animation for Hero Section
+              setTimeout(() => {
+                document.querySelectorAll('[data-aos]').forEach((element) => {
+                  element.classList.add('aos-animate');
+                });
+              }, 100);
+          
+              // Scroll to Top on Page Refresh
+              window.scrollTo(0, 0);
+            };
+          
+            init();
+          });
+          
+          // Expose playSound to Alpine.js
+          window.playSound = (type) => {
+            const sounds = {
+              'add-to-cart': 'https://cdn.pixabay.com/audio/2022/03/10/audio_5b8b3a7d5d.mp3',
+              wishlist: 'https://cdn.pixabay.com/audio/2022/03/10/audio_3f3f3f3f3f.mp3',
+              hover: 'https://cdn.pixabay.com/audio/2022/03/10/audio_3f3f3f3f3f.mp3',
+            };
+            if (sounds[type]) {
+              const audio = new Audio(sounds[type]);
+              audio.play().catch((error) => console.warn(`Audio playback failed for ${type}:`, error));
+            }
+          };
+          
+</script>
+</body>
+</html>
