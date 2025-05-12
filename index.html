@@ -1054,10 +1054,612 @@
 
 
     
+    <style>
+        #jersey-canvas { transition: transform 0.3s ease; }
+        #jersey-canvas:hover { transform: scale(1.05); }
+        .notification { transition: opacity 0.3s ease, transform 0.3s ease; }
+        .notification-enter { opacity: 0; transform: translateY(20px); }
+        .notification-exit { opacity: 0; }
+        .tooltip { position: relative; }
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 10;
+        }
+    </style>
 
+    <section id="jersey-customizer" class="py-16 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">Jersey Customizer</h2>
+                <p class="text-lg text-blue-200 mt-4 max-w-2xl mx-auto">Design your unique jersey with our advanced customization tool.</p>
+            </div>
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- 2D Preview -->
+                <div class="flex-1 bg-gray-800/70 p-8 rounded-2xl border border-gray-700/50 min-h-[550px] shadow-lg">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-semibold flex items-center">
+                            <svg class="h-6 w-6 mr-3 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+                            Jersey Preview
+                        </h3>
+                        <span class="bg-blue-900/50 px-4 py-1 rounded-full text-sm text-blue-200">Real-Time Customization</span>
+                    </div>
+                    <div class="relative h-[450px] rounded-xl overflow-hidden bg-gradient-to-br from-gray-900/60 to-blue-900/60">
+                        <div id="loading-state" class="absolute inset-0 flex items-center justify-center bg-gray-900/70">
+                            <div class="text-center">
+                                <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-blue-500 mx-auto mb-4"></div>
+                                <p class="text-blue-200 text-sm">Loading Preview...</p>
+                                <div class="w-48 h-2 bg-gray-700 rounded-full mt-2">
+                                    <div id="loading-progress" class="h-full bg-blue-500 rounded-full" style="width: 0%; transition: width 2s ease;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <canvas id="jersey-canvas" class="w-full h-full"></canvas>
+                    </div>
+                    <div class="mt-6 flex justify-between gap-4">
+                        <button id="save-design" class="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center tooltip" data-tooltip="Save your design locally">
+                            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
+                            Save
+                        </button>
+                        <button id="download-design" class="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center justify-center tooltip" data-tooltip="Download as PNG">
+                            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                            Download
+                        </button>
+                        <button id="reset-design" class="flex-1 px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center tooltip" data-tooltip="Reset to default">
+                            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                            Reset
+                        </button>
+                    </div>
+                    <div class="mt-4 flex justify-center gap-4">
+                        <button id="undo-design" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-500 flex items-center tooltip" data-tooltip="Undo last change">
+                            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" /></svg>
+                            Undo
+                        </button>
+                        <button id="redo-design" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-500 flex items-center tooltip" data-tooltip="Redo last change">
+                            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3" /></svg>
+                            Redo
+                        </button>
+                    </div>
+                </div>
+                <!-- Customization Controls -->
+                <div class="flex-1 bg-gray-800/70 p-8 rounded-2xl border border-gray-700/50 min-h-[550px] shadow-lg">
+                    <h3 class="text-2xl font-semibold mb-6 flex items-center">
+                        <svg class="h-6 w-6 mr-3 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                        Customize Your Jersey
+                    </h3>
+                    <div class="space-y-6 max-h-[450px] overflow-y-auto pr-4">
+                        <!-- Collapsible Sections -->
+                        <details class="bg-gray-900/50 p-4 rounded-lg" open>
+                            <summary class="text-blue-200 font-semibold cursor-pointer">Jersey Design</summary>
+                            <div class="mt-4 space-y-4">
+                                <div>
+                                    <label class="block text-sm text-blue-200 mb-2 tooltip" data-tooltip="Select jersey style">Jersey Style</label>
+                                    <select id="jersey-style" class="w-full bg-gray-900/70 border border-gray-700 text-blue-100 text-sm rounded-lg p-3 focus:ring-2 focus:ring-blue-500">
+                                        <option value="classic">Classic</option>
+                                        <option value="modern">Modern</option>
+                                        <option value="pro">Pro</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-blue-200 mb-2 tooltip" data-tooltip="Choose primary color">Primary Color</label>
+                                    <input type="color" id="primary-color" value="#1E3A8A" class="w-full h-12 rounded-lg border border-gray-700 cursor-pointer">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-blue-200 mb-2 tooltip" data-tooltip="Choose secondary color">Secondary Color</label>
+                                    <input type="color" id="secondary-color" value="#F3F4F6" class="w-full h-12 rounded-lg border border-gray-700 cursor-pointer">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-blue-200 mb-2 tooltip" data-tooltip="Select pattern">Pattern</label>
+                                    <select id="pattern-select" class="w-full bg-gray-900/70 border border-gray-700 text-blue-100 text-sm rounded-lg p-3 focus:ring-2 focus:ring-blue-500">
+                                        <option value="solid">Solid</option>
+                                        <option value="stripes">Stripes</option>
+                                        <option value="gradient">Gradient</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </details>
+                        <details class="bg-gray-900/50 p-4 rounded-lg" open>
+                            <summary class="text-blue-200 font-semibold cursor-pointer">Text & Logo</summary>
+                            <div class="mt-4 space-y-4">
+                                <div>
+                                    <label class="block text-sm text-blue-200 mb-2 tooltip" data-tooltip="Enter player name (max 20 characters)">Player Name</label>
+                                    <input type="text" id="player-name" placeholder="Enter player name" maxlength="20" class="w-full bg-gray-900/70 border border-gray-700 text-blue-100 text-sm rounded-lg p-3 focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-blue-200 mb-2 tooltip" data-tooltip="Enter jersey number (0-99)">Jersey Number</label>
+                                    <input type="number" id="jersey-number" placeholder="Enter number" min="0" max="99" class="w-full bg-gray-900/70 border border-gray-700 text-blue-100 text-sm rounded-lg p-3 focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-blue-200 mb-2 tooltip" data-tooltip="Select font style">Font Style</label>
+                                    <select id="font-style" class="w-full bg-gray-900/70 border border-gray-700 text-blue-100 text-sm rounded-lg p-3 focus:ring-2 focus:ring-blue-500">
+                                        <option value="sans-serif">Sans Serif</option>
+                                        <option value="serif">Serif</option>
+                                        <option value="monospace">Block</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-blue-200 mb-2 tooltip" data-tooltip="Select back text layout">Back Style</label>
+                                    <select id="back-style" class="w-full bg-gray-900/70 border border-gray-700 text-blue-100 text-sm rounded-lg p-3 focus:ring-2 focus:ring-blue-500">
+                                        <option value="standard">Standard</option>
+                                        <option value="curved">Curved</option>
+                                        <option value="stacked">Stacked</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-blue-200 mb-2 tooltip" data-tooltip="Enter team name (max 30 characters)">Country/Club Name</label>
+                                    <input type="text" id="club-name" placeholder="Enter country/club" maxlength="30" class="w-full bg-gray-900/70 border border-gray-700 text-blue-100 text-sm rounded-lg p-3 focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-blue-200 mb-2 tooltip" data-tooltip="Upload logo (PNG/JPG, max 2MB)">Logo</label>
+                                    <input type="file" id="logo-upload" accept="image/png,image/jpeg" class="w-full bg-gray-900/70 border border-gray-700 text-blue-100 text-sm rounded-lg p-3 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-700">
+                                </div>
+                            </div>
+                        </details>
+                        <details class="bg-gray-900/50 p-4 rounded-lg" open>
+                            <summary class="text-blue-200 font-semibold cursor-pointer">Details</summary>
+                            <div class="mt-4 space-y-4">
+                                <div>
+                                    <label class="block text-sm text-blue-200 mb-2 tooltip" data-tooltip="Select shoulder design">Shoulder Style</label>
+                                    <select id="shoulder-style" class="w-full bg-gray-900/70 border border-gray-700 text-blue-100 text-sm rounded-lg p-3 focus:ring-2 focus:ring-blue-500">
+                                        <option value="plain">Plain</option>
+                                        <option value="striped">Striped</option>
+                                        <option value="padded">Padded</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-blue-200 mb-2 tooltip" data-tooltip="Select sleeve design">Hand Style</label>
+                                    <select id="hand-style" class="w-full bg-gray-900/70 border border-gray-700 text-blue-100 text-sm rounded-lg p-3 focus:ring-2 focus:ring-blue-500">
+                                        <option value="standard">Standard</option>
+                                        <option value="tapered">Tapered</option>
+                                        <option value="ribbed">Ribbed</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-blue-200 mb-2 tooltip" data-tooltip="Select collar design">Collar Style</label>
+                                    <select id="collar-style" class="w-full bg-gray-900/70 border border-gray-700 text-blue-100 text-sm rounded-lg p-3 focus:ring-2 focus:ring-blue-500">
+                                        <option value="crew">Crew Neck</option>
+                                        <option value="v-neck">V-Neck</option>
+                                        <option value="polo">Polo</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </details>
+                        <!-- Apply Button -->
+                        <button id="apply-design" class="w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center tooltip" data-tooltip="Apply all changes">
+                            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                            Apply Design
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
+    <script>
+        class JerseyCustomizer {
+            constructor() {
+                this.elements = {
+                    canvas: document.getElementById('jersey-canvas'),
+                    loadingState: document.getElementById('loading-state'),
+                    loadingProgress: document.getElementById('loading-progress'),
+                    jerseyStyle: document.getElementById('jersey-style'),
+                    primaryColor: document.getElementById('primary-color'),
+                    secondaryColor: document.getElementById('secondary-color'),
+                    patternSelect: document.getElementById('pattern-select'),
+                    playerName: document.getElementById('player-name'),
+                    jerseyNumber: document.getElementById('jersey-number'),
+                    fontStyle: document.getElementById('font-style'),
+                    backStyle: document.getElementById('back-style'),
+                    clubName: document.getElementById('club-name'),
+                    logoUpload: document.getElementById('logo-upload'),
+                    shoulderStyle: document.getElementById('shoulder-style'),
+                    handStyle: document.getElementById('hand-style'),
+                    collarStyle: document.getElementById('collar-style'),
+                    saveDesign: document.getElementById('save-design'),
+                    downloadDesign: document.getElementById('download-design'),
+                    resetDesign: document.getElementById('reset-design'),
+                    applyDesign: document.getElementById('apply-design'),
+                    undoDesign: document.getElementById('undo-design'),
+                    redoDesign: document.getElementById('redo-design')
+                };
 
+                this.defaultDesign = {
+                    style: 'classic',
+                    primaryColor: '#1E3A8A',
+                    secondaryColor: '#F3F4F6',
+                    pattern: 'solid',
+                    playerName: '',
+                    jerseyNumber: '',
+                    fontStyle: 'sans-serif',
+                    backStyle: 'standard',
+                    clubName: '',
+                    logo: null,
+                    shoulderStyle: 'plain',
+                    handStyle: 'standard',
+                    collarStyle: 'crew'
+                };
 
+                this.state = {
+                    design: { ...this.defaultDesign },
+                    history: [],
+                    historyIndex: -1
+                };
+
+                this.canvas = this.elements.canvas;
+                this.ctx = this.canvas.getContext('2d');
+                this.logoImage = null;
+
+                this.init();
+                this.bindEvents();
+            }
+
+            init() {
+                // Set canvas size
+                this.canvas.width = 600;
+                this.canvas.height = 450;
+
+                // Simulate loading progress
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += 20;
+                    this.elements.loadingProgress.style.width = `${progress}%`;
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            this.elements.loadingState.style.display = 'none';
+                            this.updateJersey();
+                        }, 500);
+                    }
+                }, 400);
+            }
+
+            drawJersey() {
+                const { primaryColor, secondaryColor, pattern, playerName, jerseyNumber, clubName, fontStyle, shoulderStyle, handStyle, collarStyle } = this.state.design;
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Draw jersey body
+                this.ctx.fillStyle = primaryColor;
+                this.ctx.beginPath();
+                this.ctx.moveTo(150, 50);
+                this.ctx.lineTo(450, 50);
+                this.ctx.lineTo(400, 300);
+                this.ctx.lineTo(200, 300);
+                this.ctx.closePath();
+                this.ctx.fill();
+
+                // Apply pattern
+                if (pattern === 'stripes') {
+                    this.ctx.fillStyle = secondaryColor;
+                    for (let y = 50; y < 300; y += 20) {
+                        this.ctx.fillRect(150, y, 300, 10);
+                    }
+                } else if (pattern === 'gradient') {
+                    const gradient = this.ctx.createLinearGradient(150, 50, 450, 300);
+                    gradient.addColorStop(0, primaryColor);
+                    gradient.addColorStop(1, secondaryColor);
+                    this.ctx.fillStyle = gradient;
+                    this.ctx.fillRect(150, 50, 300, 250);
+                }
+
+                // Draw shoulders
+                if (shoulderStyle === 'striped') {
+                    this.ctx.fillStyle = secondaryColor;
+                    this.ctx.fillRect(150, 50, 300, 20);
+                } else if (shoulderStyle === 'padded') {
+                    this.ctx.fillStyle = '#333333';
+                    this.ctx.fillRect(150, 50, 300, 30);
+                }
+
+                // Draw sleeves
+                if (handStyle === 'tapered') {
+                    this.ctx.fillStyle = '#000000';
+                    this.ctx.fillRect(150, 280, 300, 20);
+                } else if (handStyle === 'ribbed') {
+                    this.ctx.fillStyle = '#FFFFFF';
+                    this.ctx.fillRect(150, 280, 300, 20);
+                }
+
+                // Draw collar
+                if (collarStyle === 'v-neck') {
+                    this.ctx.fillStyle = '#FF0000';
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(300, 50);
+                    this.ctx.lineTo(280, 80);
+                    this.ctx.lineTo(320, 80);
+                    this.ctx.closePath();
+                    this.ctx.fill();
+                } else if (collarStyle === 'polo') {
+                    this.ctx.fillStyle = '#0000FF';
+                    this.ctx.fillRect(280, 50, 40, 20);
+                }
+
+                // Draw text
+                this.ctx.fillStyle = '#FFFFFF';
+                this.ctx.font = `bold 24px ${fontStyle}`;
+                this.ctx.textAlign = 'center';
+                this.ctx.textBaseline = 'middle';
+                this.ctx.fillText(playerName || '', 300, 150);
+                this.ctx.fillText(jerseyNumber || '', 300, 200);
+                this.ctx.fillText(clubName || '', 300, 250);
+
+                // Draw logo
+                if (this.logoImage) {
+                    this.ctx.drawImage(this.logoImage, 275, 80, 50, 50);
+                }
+            }
+
+            updateJersey() {
+                this.drawJersey();
+            }
+
+            saveToHistory() {
+                this.state.history = this.state.history.slice(0, this.state.historyIndex + 1);
+                this.state.history.push(JSON.stringify(this.state.design));
+                this.state.historyIndex++;
+                if (this.state.history.length > 20) {
+                    this.state.history.shift();
+                    this.state.historyIndex--;
+                }
+            }
+
+            undo() {
+                if (this.state.historyIndex > 0) {
+                    this.state.historyIndex--;
+                    this.state.design = JSON.parse(this.state.history[this.state.historyIndex]);
+                    this.syncInputs();
+                    this.updateJersey();
+                    this.showNotification('Undo successful', 'info');
+                }
+            }
+
+            redo() {
+                if (this.state.historyIndex < this.state.history.length - 1) {
+                    this.state.historyIndex++;
+                    this.state.design = JSON.parse(this.state.history[this.state.historyIndex]);
+                    this.syncInputs();
+                    this.updateJersey();
+                    this.showNotification('Redo successful', 'info');
+                }
+            }
+
+            syncInputs() {
+                this.elements.jerseyStyle.value = this.state.design.style;
+                this.elements.primaryColor.value = this.state.design.primaryColor;
+                this.elements.secondaryColor.value = this.state.design.secondaryColor;
+                this.elements.patternSelect.value = this.state.design.pattern;
+                this.elements.playerName.value = this.state.design.playerName;
+                this.elements.jerseyNumber.value = this.state.design.jerseyNumber;
+                this.elements.fontStyle.value = this.state.design.fontStyle;
+                this.elements.backStyle.value = this.state.design.backStyle;
+                this.elements.clubName.value = this.state.design.clubName;
+                this.elements.logoUpload.value = '';
+                this.elements.shoulderStyle.value = this.state.design.shoulderStyle;
+                this.elements.handStyle.value = this.state.design.handStyle;
+                this.elements.collarStyle.value = this.state.design.collarStyle;
+            }
+
+            bindEvents() {
+                const debounce = (func, wait) => {
+                    let timeout;
+                    return (...args) => {
+                        clearTimeout(timeout);
+                        timeout = setTimeout(() => func.apply(this, args), wait);
+                    };
+                };
+
+                this.elements.jerseyStyle.addEventListener('change', (e) => {
+                    this.state.design.style = e.target.value;
+                    this.saveToHistory();
+                    this.updateJersey();
+                });
+
+                this.elements.primaryColor.addEventListener('input', debounce((e) => {
+                    this.state.design.primaryColor = e.target.value;
+                    this.saveToHistory();
+                    this.updateJersey();
+                }, 100));
+
+                this.elements.secondaryColor.addEventListener('input', debounce((e) => {
+                    this.state.design.secondaryColor = e.target.value;
+                    this.saveToHistory();
+                    this.updateJersey();
+                }, 100));
+
+                this.elements.patternSelect.addEventListener('change', (e) => {
+                    this.state.design.pattern = e.target.value;
+                    this.saveToHistory();
+                    this.updateJersey();
+                });
+
+                this.elements.playerName.addEventListener('input', debounce((e) => {
+                    if (e.target.value.length <= 20) {
+                        this.state.design.playerName = e.target.value;
+                        this.saveToHistory();
+                        this.updateJersey();
+                    } else {
+                        e.target.value = this.state.design.playerName;
+                        this.showNotification('Player name must be 20 characters or less', 'error');
+                    }
+                }, 300));
+
+                this.elements.jerseyNumber.addEventListener('input', debounce((e) => {
+                    const value = e.target.value;
+                    if (value === '' || (Number(value) >= 0 && Number(value) <= 99)) {
+                        this.state.design.jerseyNumber = value;
+                        this.saveToHistory();
+                        this.updateJersey();
+                    } else {
+                        e.target.value = this.state.design.jerseyNumber;
+                        this.showNotification('Jersey number must be between 0 and 99', 'error');
+                    }
+                }, 300));
+
+                this.elements.fontStyle.addEventListener('change', (e) => {
+                    this.state.design.fontStyle = e.target.value;
+                    this.saveToHistory();
+                    this.updateJersey();
+                });
+
+                this.elements.backStyle.addEventListener('change', (e) => {
+                    this.state.design.backStyle = e.target.value;
+                    this.saveToHistory();
+                    this.updateJersey();
+                });
+
+                this.elements.clubName.addEventListener('input', debounce((e) => {
+                    if (e.target.value.length <= 30) {
+                        this.state.design.clubName = e.target.value;
+                        this.saveToHistory();
+                        this.updateJersey();
+                    } else {
+                        e.target.value = this.state.design.clubName;
+                        this.showNotification('Club name must be 30 characters or less', 'error');
+                    }
+                }, 300));
+
+                this.elements.logoUpload.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file && file.type.startsWith('image/') && file.size <= 2 * 1024 * 1024) {
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            this.state.design.logo = reader.result;
+                            this.logoImage = new Image();
+                            this.logoImage.src = reader.result;
+                            this.logoImage.onload = () => {
+                                this.saveToHistory();
+                                this.updateJersey();
+                                this.showNotification('Logo uploaded successfully', 'success');
+                            };
+                        };
+                        reader.onerror = () => {
+                            this.showNotification('Failed to read logo file', 'error');
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        this.showNotification('Please upload a PNG/JPG image (max 2MB)', 'error');
+                    }
+                });
+
+                this.elements.shoulderStyle.addEventListener('change', (e) => {
+                    this.state.design.shoulderStyle = e.target.value;
+                    this.saveToHistory();
+                    this.updateJersey();
+                });
+
+                this.elements.handStyle.addEventListener('change', (e) => {
+                    this.state.design.handStyle = e.target.value;
+                    this.saveToHistory();
+                    this.updateJersey();
+                });
+
+                this.elements.collarStyle.addEventListener('change', (e) => {
+                    this.state.design.collarStyle = e.target.value;
+                    this.saveToHistory();
+                    this.updateJersey();
+                });
+
+                this.elements.saveDesign.addEventListener('click', () => this.saveDesign());
+                this.elements.downloadDesign.addEventListener('click', () => this.downloadDesign());
+                this.elements.resetDesign.addEventListener('click', () => this.confirmReset());
+                this.elements.applyDesign.addEventListener('click', () => this.applyDesign());
+                this.elements.undoDesign.addEventListener('click', () => this.undo());
+                this.elements.redoDesign.addEventListener('click', () => this.redo());
+            }
+
+            saveDesign() {
+                try {
+                    localStorage.setItem('jerseyDesign', JSON.stringify(this.state.design));
+                    console.log('Sending design to server:', this.state.design);
+                    this.showNotification('Design saved successfully', 'success');
+                } catch (error) {
+                    this.showNotification('Failed to save design', 'error');
+                }
+            }
+
+            downloadDesign() {
+                try {
+                    const link = document.createElement('a');
+                    link.href = this.canvas.toDataURL('image/png');
+                    link.download = 'jersey_design.png';
+                    link.click();
+                    this.showNotification('Design downloaded successfully', 'success');
+                } catch (error) {
+                    this.showNotification('Failed to download design', 'error');
+                }
+            }
+
+            confirmReset() {
+                const confirmation = document.createElement('div');
+                confirmation.className = 'fixed inset-0 bg-gray-900/80 flex items-center justify-center z-50';
+                confirmation.innerHTML = `
+                    <div class="bg-gray-800 p-6 rounded-lg shadow-xl">
+                        <p class="text-blue-200 mb-4">Are you sure you want to reset your design?</p>
+                        <div class="flex justify-end gap-4">
+                            <button id="confirm-reset" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Yes</button>
+                            <button id="cancel-reset" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-500">No</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(confirmation);
+
+                document.getElementById('confirm-reset').addEventListener('click', () => {
+                    this.resetDesign();
+                    confirmation.remove();
+                });
+                document.getElementById('cancel-reset').addEventListener('click', () => {
+                    confirmation.remove();
+                });
+            }
+
+            resetDesign() {
+                this.state.design = { ...this.defaultDesign };
+                this.state.history = [];
+                this.state.historyIndex = -1;
+                this.logoImage = null;
+                this.syncInputs();
+                this.updateJersey();
+                this.showNotification('Design reset successfully', 'info');
+            }
+
+            applyDesign() {
+                this.updateJersey();
+                this.showNotification('Design applied successfully', 'success');
+            }
+
+            showNotification(message, type) {
+                const notification = document.createElement('div');
+                notification.className = `notification fixed bottom-4 right-4 px-6 py-3 rounded-lg text-white shadow-lg ${
+                    type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+                }`;
+                notification.textContent = message;
+                notification.classList.add('notification-enter');
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.classList.remove('notification-enter');
+                }, 100);
+                setTimeout(() => {
+                    notification.classList.add('notification-exit');
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 300);
+                }, 3000);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new JerseyCustomizer();
+        });
+    </script>
 
 
     
