@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JerseyJoy - Vibrant Kids' Jerseys</title>
+    <title>Blaze</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
@@ -494,17 +494,19 @@
 <header class="bg-white/95 backdrop-blur-lg shadow-sm sticky top-0 z-50 dark:bg-gray-900/95 border-b border-gray-100 dark:border-gray-800 transition-colors duration-300" role="banner">
     <div class="container mx-auto px-4 py-3 flex justify-between items-center">
         <!-- Logo -->
-        <a href="#" class="flex items-center space-x-3 group" aria-label="JerseyJoy Home">
-            <div class="bg-gradient-to-r from-nebula-500 to-glow-500 text-white px-6 py-2 rounded-full shadow-lg transform group-hover:scale-105 transition-transform duration-300">
-                <span class="text-2xl font-extrabold tracking-tight">Joy</span>
+                <a href="index.html" class="flex items-center group" aria-label="Rongbaz Home">
+            <!-- Logo Box -->
+            <div class="bg-gradient-to-r from-gray-900 to-gray-800 text-yellow-400 px-3 sm:px-2 py-1 sm:py-2 rounded-lg mr-1.5 sm:mr-2 shadow-md group-hover:shadow-xl transition-all duration-300 border border-yellow-500/20">
+                <span class="text-xl sm:text-2xl font-extrabold tracking-tight">Blaze</span>
             </div>
-            <span class="text-3xl font-bold text-gray-900 dark:text-white tracking-tighter">Jersey</span>
+            <!-- Text -->
+            <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-gray-800 group-hover:text-yellow-500 transition-colors duration-300 dark:text-white dark:group-hover:text-yellow-400">Jersey</span>
         </a>
 
         <!-- Main Navigation -->
         <nav class="hidden lg:flex space-x-1" role="navigation">
             <!-- Home -->
-            <a href="#" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nebula-500 dark:hover:text-nebula-400 font-medium relative group transition-colors duration-200" aria-current="page">
+            <a href="index.html" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nebula-500 dark:hover:text-nebula-400 font-medium relative group transition-colors duration-200" aria-current="page">
                 Home
                 <span class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-nebula-500 transition-all duration-300 group-hover:w-4/5"></span>
             </a>
@@ -1396,7 +1398,7 @@
                         product.team.toLowerCase().includes(searchQuery.toLowerCase()))
                 ).slice(0, productsLoaded)" :key="product.name">
                     <div 
-                        class="product-card p-6 relative group"
+                        class="product-card p-6 relative group border border-yellow-500/20"
                         :data-category="product.category" 
                         @mouseenter="hoveredProduct = product.name"
                         @mouseleave="hoveredProduct = null"
@@ -1490,16 +1492,15 @@
                                 ></span>
                             </div>
                             <div class="flex space-x-3 mb-4 relative">
-                                <template x-for="(color, index) in product.colors" :key="color">
-                                    <button 
-                                        class="color-dot flex-shrink-0 cursor-pointer transform transition duration-300 hover:scale-125"
-                                        :class="['bg-' + color, {'scale-125 ring-2 ring-offset-2': product.name === hoveredProduct && index === 0}]"
-                                        @click="selectColor($event); playSound('hover')"
-                                        aria-label="Select color"
-                                    ></button>
-                                </template>
                                 <button 
-                                    class="text-sm text-nebula-500 hover:text-nebula-600 dark:text-nebula-400 dark:hover:text-nebula-1100 hover-sound font-bold border border-nebula-500 rounded-lg px-2 py-1"
+                                        @click="sizeGuideOpen = true" 
+                                        class="text-sm text-yellow-500 hover:text-yellow-600 dark:text-yellow-400 dark:hover:text-yellow-300 hover-sound font-bold border border-yellow-500/20 rounded-lg px-2 py-1"
+                                        data-size-guide
+                                    >
+                                    <i class="fas fa-ruler-combined mr-1"></i> Size Guide
+                                    </button>
+                                <button 
+                                    class="text-sm text-yellow-500 hover:text-yellow-600 dark:text-yellow-400 dark:hover:text-yellow-300 hover-sound font-bold border border-yellow-500/20 rounded-lg px-2 py-1"
                                     data-tooltip="Quick view"
                                     @click="previewProduct = product; previewOpen = true"
                                     aria-label="Quick view"
@@ -1507,37 +1508,50 @@
                                 <span>ViewProducts</span>
                                 </button>
                             </div>
-                            <div class="flex gap-1">
-                                <button 
-                                    @click="addToCart(product)"
-                                    class="flex-1 bg-gradient-to-r from-nebula-500 to-glow-500 text-white px-3 py-3 rounded-lg font-semibold  hover:from-nebula-600 hover:to-glow-600 transform transition duration-300 hover:scale-105 hover:shadow-xl flex items-center justify-center space-x-2 group hover-sound"
-                                    aria-label="Add to cart"
-                                >
-                                    <i class="fas fa-shopping-cart transform group-hover:rotate-12 transition-transform"></i>
-                                    <span>AddCart</span>
-                                </button>
-                                <button 
-                                    @click="buyNow(product)"
-                                    class="flex-1 bg-gradient-to-r from-pink-500 to-rose-600 text-white px-3 py-3 rounded-lg font-bold  transform transition duration-300 hover:scale-105 hover:shadow-xl flex items-center justify-center space-x-2 group hover-sound"
-                                    aria-label="Buy now"
-                                >
-                                    <i class="fas fa-bolt transform group-hover:rotate-12 transition-transform"></i>
-                                    <span>BuyNow</span>
-                                </button>
-                            </div>
+                                                   <div class="flex gap-2">
+                            <!-- Add to Cart Button -->
+                            <button 
+                                @click="addToCart(product)"
+                                class="flex-1 bg-gradient-to-r from-gray-900 to-gray-800 border border-yellow-500/30 hover:from-gray-800 hover:to-gray-700 text-yellow-500 px-4 py-2 rounded-lg font-medium transform transition-all duration-300 hover:scale-105 hover:shadow-xl flex items-center justify-center group relative overflow-hidden"
+                                aria-label="Add to cart"
+                            >
+                                <!-- Hover overlay effect -->
+                                <span class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                                
+                                <!-- Icon and text -->
+                                <i class="fas fa-shopping-cart mr-2 transform group-hover:rotate-12 transition-transform"></i>
+                                <span class="font-medium tracking-wide">AddCart</span>
+                            </button>
+                        
+                            <!-- Buy Now Button -->
+                            <button 
+                                @click="buyNow(product)"
+                                class="flex-1 bg-gradient-to-r from-gray-900 to-gray-800 border border-yellow-500/30 hover:from-gray-800 hover:to-gray-700 text-orange-500 px-4 py-2 rounded-lg font-medium transform transition-all duration-300 hover:scale-105 hover:shadow-xl flex items-center justify-center group relative overflow-hidden"
+                                aria-label="Buy now"
+                            >
+                                <!-- Hover overlay effect -->
+                                <span class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                                <!-- Bottom border animation -->
+                                <div class="absolute bottom-0 left-0 w-full h-1 bg-gray-900 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
+                                <!-- Icon and text -->
+                                <i class="fas fa-bolt mr-2 transform group-hover:rotate-12 transition-transform"></i>
+                                <span class="font-medium tracking-wide">BuyNow</span>
+                            </button>
+                        </div>
 
                             <!-- Size Selection -->
                             <div class="mt-4">
                                 <div class="flex justify-between items-center mb-2">
                                     <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Select Size</span>
+                                    <template x-for="(color, index) in product.colors" :key="color">
+                                        <button 
+                                            class="color-dot flex-shrink-0 cursor-pointer transform transition duration-300 hover:scale-125"
+                                            :class="['bg-' + color, {'scale-125 ring-2 ring-offset-2': product.name === hoveredProduct && index === 0}]"
+                                            @click="selectColor($event); playSound('hover')"
+                                            aria-label="Select color"
+                                        ></button>
+                                    </template>
                                     
-                                    <button 
-                                        @click="sizeGuideOpen = true" 
-                                        class="text-sm text-nebula-500 hover:text-nebula-600 dark:text-nebula-400 dark:hover:text-nebula-1100 hover-sound font-bold border border-nebula-500 rounded-lg px-2 py-1"
-                                        data-size-guide
-                                    >
-                                    <i class="fas fa-ruler-combined mr-1"></i> Size Guide
-                                    </button>
                                 </div>
                                 <div class="flex flex-wrap gap-2">
                                     <template x-for="size in ['XS', 'S', 'M', 'L', 'XL']">
