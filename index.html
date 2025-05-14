@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blaze</title>
+    <title>JerseyJoy - Vibrant Kids' Jerseys</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
@@ -2890,28 +2890,69 @@
                         </div>
                         <canvas id="jersey-canvas" class="w-full h-full"></canvas>
                     </div>
-                    <div class="mt-6 flex justify-between gap-4">
-                        <button id="save-design" class="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center tooltip" data-tooltip="Save your design locally">
-                            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
-                            Save
+                                        <!-- Main Actions -->
+                    <div class="mt-6 flex flex-col sm:flex-row justify-between gap-4">
+                        <!-- Save Button -->
+                        <button id="save-design" 
+                            class="flex-1 px-4 sm:px-6 py-2 sm:py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 
+                                   flex items-center justify-center tooltip text-sm sm:text-base transition-all duration-300
+                                   hover:shadow-lg focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" 
+                            data-tooltip="Save your design locally">
+                            <svg class="h-4 w-4 sm:h-5 sm:w-5 mr-1.5 sm:mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                            </svg>
+                            <span class="whitespace-nowrap">Save</span>
                         </button>
-                        <button id="download-design" class="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center justify-center tooltip" data-tooltip="Download as PNG">
-                            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-                            Download
+                    
+                        <!-- Download Button -->
+                        <button id="download-design" 
+                            class="flex-1 px-4 sm:px-6 py-2 sm:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 
+                                   flex items-center justify-center tooltip text-sm sm:text-base transition-all duration-300
+                                   hover:shadow-lg focus:ring-2 focus:ring-green-500 focus:ring-offset-2" 
+                            data-tooltip="Download as PNG">
+                            <svg class="h-4 w-4 sm:h-5 sm:w-5 mr-1.5 sm:mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            <span class="whitespace-nowrap">Download</span>
                         </button>
-                        <button id="reset-design" class="flex-1 px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center tooltip" data-tooltip="Reset to default">
-                            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-                            Reset
+                    
+                        <!-- Reset Button -->
+                        <button id="reset-design" 
+                            class="flex-1 px-4 sm:px-6 py-2 sm:py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 
+                                   flex items-center justify-center tooltip text-sm sm:text-base transition-all duration-300
+                                   hover:shadow-lg focus:ring-2 focus:ring-gray-500 focus:ring-offset-2" 
+                            data-tooltip="Reset to default">
+                            <svg class="h-4 w-4 sm:h-5 sm:w-5 mr-1.5 sm:mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span class="whitespace-nowrap">Reset</span>
                         </button>
                     </div>
-                    <div class="mt-4 flex justify-center gap-4">
-                        <button id="undo-design" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-500 flex items-center tooltip" data-tooltip="Undo last change">
-                            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" /></svg>
-                            Undo
+                    
+                    <!-- Undo/Redo Actions -->
+                    <div class="mt-4 flex flex-wrap justify-center gap-2 sm:gap-4">
+                        <!-- Undo Button -->
+                        <button id="undo-design" 
+                            class="px-3 sm:px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-500 
+                                   flex items-center tooltip text-sm sm:text-base transition-all duration-300
+                                   hover:shadow-lg focus:ring-2 focus:ring-gray-400 focus:ring-offset-2" 
+                            data-tooltip="Undo last change">
+                            <svg class="h-4 w-4 sm:h-5 sm:w-5 mr-1.5 sm:mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+                            </svg>
+                            <span class="whitespace-nowrap">Undo</span>
                         </button>
-                        <button id="redo-design" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-500 flex items-center tooltip" data-tooltip="Redo last change">
-                            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3" /></svg>
-                            Redo
+                    
+                        <!-- Redo Button -->
+                        <button id="redo-design" 
+                            class="px-3 sm:px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-500 
+                                   flex items-center tooltip text-sm sm:text-base transition-all duration-300
+                                   hover:shadow-lg focus:ring-2 focus:ring-gray-400 focus:ring-offset-2" 
+                            data-tooltip="Redo last change">
+                            <svg class="h-4 w-4 sm:h-5 sm:w-5 mr-1.5 sm:mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3" />
+                            </svg>
+                            <span class="whitespace-nowrap">Redo</span>
                         </button>
                     </div>
                 </div>
@@ -3649,7 +3690,7 @@
                 <div>
                     <div class="flex items-center space-x-3 mb-6">
                         <div class="bg-gradient-to-r from-nebula-500 to-glow-500 text-white px-4 py-2 rounded-full">
-                            <span class="text-xl font-bold">BlazeJersey</span>
+                            <span class="text-xl font-bold">JerseyJoy</span>
                         </div>
                     </div>
                     <p class="text-gray-400 text-sm mb-6">Empowering young athletes with eco-friendly, customizable jerseys that inspire team spirit and fun.</p>
