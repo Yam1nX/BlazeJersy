@@ -76,23 +76,22 @@
             background: rgba(45, 55, 72, 0.9);
             backdrop-filter: blur(10px);
             border-radius: 20px;
-            transition: transform 0.5s ease, box-shadow 0.5s ease;
             position: relative;
             overflow: hidden;
+            transition: transform 0.2s ease;
         }
         .dark-mode .product-card {
             background: rgba(45, 55, 72, 0.9);
         }
         .product-card:hover {
-            transform: translateY(-15px) scale(1.03);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            transform: translateY(-5px);
         }
         .product-card img {
-            transition: transform 0.6s ease, filter 0.6s ease;
+            transition: none;
         }
         .product-card:hover img {
-            transform: scale(1.15) rotate(5deg);
-            filter: brightness(1.1);
+            transform: none;
+            filter: none;
         }
         .badge {
             position: absolute;
@@ -102,10 +101,7 @@
             font-weight: bold;
             padding: 6px 14px;
             border-radius: 8px;
-            transform: rotate(-15deg);
             z-index: 10;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-            animation: twinkle 2s infinite;
         }
         .age-tag {
             position: absolute;
@@ -4316,108 +4312,28 @@
             new JerseyCustomizer();
         });
 
-        // GSAP Animations
-        const initializeAnimations = () => {
-            // Hero Section Animation with enhanced effects
-            gsap.from('.hero-section', {
-                opacity: 0,
-                y: 100,
-                duration: 1.5,
-                ease: 'power3.out',
-                stagger: {
-                    from: 'start',
-                    amount: 0.5
-                }
-            });
+        
+            
+            
 
-            // Product Cards Animation with hover effect
-            const productCards = document.querySelectorAll('.product-card');
-            productCards.forEach(card => {
-                // Initial animation
-                gsap.from(card, {
-                    scrollTrigger: {
-                        trigger: card,
-                        start: 'top bottom-=100',
-                        toggleActions: 'play none none reverse'
-                    },
-                    opacity: 0,
-                    y: 50,
-                    duration: 0.8,
-                    ease: 'power2.out'
-                });
+           
 
-                // Hover animation
-                card.addEventListener('mouseenter', () => {
-                    gsap.to(card, {
-                        scale: 1.05,
-                        boxShadow: '0 25px 50px rgba(0,0,0,0.2)',
-                        duration: 0.3,
-                        ease: 'power2.out'
-                    });
-                });
-
-                card.addEventListener('mouseleave', () => {
-                    gsap.to(card, {
-                        scale: 1,
-                        boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
-                        duration: 0.3,
-                        ease: 'power2.in'
-                    });
-                });
-            });
-
-            // Parallax background effect
-            gsap.to('.stars', {
-                scrollTrigger: {
-                    trigger: 'body',
-                    start: 'top top',
-                    end: 'bottom bottom',
-                    scrub: 1
-                },
-                y: -100,
-                ease: 'none'
-            });
-
-            // Button hover animations
-            const buttons = document.querySelectorAll('button');
-            buttons.forEach(button => {
-                button.addEventListener('mouseenter', () => {
-                    gsap.to(button, {
-                        scale: 1.05,
-                        duration: 0.2,
-                        ease: 'power1.out'
-                    });
-                });
-
-                button.addEventListener('mouseleave', () => {
-                    gsap.to(button, {
-                        scale: 1,
-                        duration: 0.2,
-                        ease: 'power1.in'
-                    });
-                });
-            });
-
-            // Section reveal animations
-            gsap.utils.toArray('section').forEach(section => {
-                gsap.from(section, {
-                    scrollTrigger: {
-                        trigger: section,
-                        start: 'top center+=100',
-                        toggleActions: 'play none none reverse'
-                    },
-                    opacity: 0,
-                    y: 50,
-                    duration: 1,
-                    ease: 'power3.out'
-                });
-            });
-        };
+            
 
         document.addEventListener('DOMContentLoaded', () => {
             initializeAnimations();
         });
     </script>
+
+
+
+
+
+
+
+
+
+
 
 
     <!-- Customer Reviews Section -->
