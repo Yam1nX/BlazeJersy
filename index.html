@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blaze</title>
+    <title>JerseyJoy - Vibrant Kids' Jerseys</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
@@ -490,121 +490,819 @@
     }
 }" @dark-mode.window="darkMode = $event.detail; document.body.classList.toggle('dark-mode', $event.detail)">
 
-<!-- Complete Professional Navbar with Special Buttons -->
-<header class="bg-white/95 backdrop-blur-lg shadow-sm sticky top-0 z-50 dark:bg-gray-900/95 border-b border-gray-100 dark:border-gray-800 transition-colors duration-300" role="banner">
-    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
-        <!-- Logo -->
-                <a href="index.html" class="flex items-center group" aria-label="Rongbaz Home">
-            <!-- Logo Box -->
-            <div class="bg-gradient-to-r from-gray-900 to-gray-800 text-yellow-400 px-3 sm:px-2 py-1 sm:py-2 rounded-lg mr-1.5 sm:mr-2 shadow-md group-hover:shadow-xl transition-all duration-300 border border-yellow-500/20">
-                <span class="text-xl sm:text-2xl font-extrabold tracking-tight">Blaze</span>
+
+<!-- Enhanced Floating Buttons with Auto-Greeting --> 
+<div class="fixed flex flex-col gap-3 right-4 top-1/2 transform -translate-y-1/2 z-40">
+    <!-- Help Button -->
+    <button
+        @click="showContactInfo()"
+        class="w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-nebula-500 hover:bg-nebula-50 transition-all hover:scale-110 hover-sound"
+        title="Need Help?"
+    >
+        <i class="fas fa-headset text-xl"></i>
+    </button>
+    
+    <!-- Share Button -->
+    <button
+        @click="shareOnWhatsApp()"
+        class="w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-green-500 hover:bg-green-50 transition-all hover:scale-110 hover-sound"
+        title="Share on WhatsApp"
+    >
+        <i class="fab fa-whatsapp text-xl"></i>
+    </button>
+    
+    <!-- Messenger Button -->
+    <button
+        @click="openMessenger()"
+        class="w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-blue-500 hover:bg-blue-50 transition-all hover:scale-110 hover-sound"
+        title="Chat with Ashabul Yamin on Messenger"
+    >
+        <i class="fab fa-facebook-messenger text-xl"></i>
+    </button>
+</div>
+
+<!-- Contact Info Modal -->
+<div id="contactModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden fade-in">
+    <div class="bg-white rounded-xl p-6 max-w-md w-full shadow-2xl transform transition-all scale-animation">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-bold text-nebula-700">Contact BlazeJersey Support</h3>
+            <button @click="hideContactModal()" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="space-y-4">
+            <div class="flex items-center gap-3 p-3 bg-nebula-50 rounded-lg">
+                <div class="w-10 h-10 rounded-full bg-nebula-100 flex items-center justify-center">
+                    <i class="fab fa-whatsapp text-green-500 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">WhatsApp</p>
+                    <p class="font-medium">+880 1970915225</p>
+                </div>
+                <button @click="copyToClipboard('+880 1970915225')" class="ml-auto text-nebula-500 hover:text-nebula-700">
+                    <i class="far fa-copy"></i>
+                </button>
             </div>
-            <!-- Text -->
-            <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-gray-800 group-hover:text-yellow-500 transition-colors duration-300 dark:text-white dark:group-hover:text-yellow-400">Jersey</span>
-        </a>
+            <div class="flex items-center gap-3 p-3 bg-nebula-50 rounded-lg">
+                <div class="w-10 h-10 rounded-full bg-nebula-100 flex items-center justify-center">
+                    <i class="far fa-envelope text-nebula-500 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Email</p>
+                    <p class="font-medium">support@Blaze.com</p>
+                </div>
+                <button @click="copyToClipboard('support@Blaze.com')" class="ml-auto text-nebula-500 hover:text-nebula-700">
+                    <i class="far fa-copy"></i>
+                </button>
+            </div>
+            <button @click="initiateChat()" class="w-full py-3 bg-gradient-to-r from-nebula-500 to-glow-500 text-white rounded-lg font-medium hover:shadow-lg transition-all">
+                Start Chat Now
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Auto Greeting Toast Notification -->
+<div id="greetingToast" class="fixed bottom-4 right-4 bg-white rounded-lg shadow-xl p-4 max-w-sm w-full z-50 hidden fade-in">
+    <div class="flex gap-3">
+        <div class="w-10 h-10 rounded-full bg-nebula-100 flex-shrink-0 flex items-center justify-center">
+            <i class="fas fa-user-astronaut text-nebula-500"></i>
+        </div>
+        <div class="flex-1">
+            <p class="font-medium text-gray-800" id="greetingMessage">Welcome to BlazeJersey! How can we help you today?</p>
+            <div class="flex gap-2 mt-2">
+                <button @click="respondToGreeting('I want to see your latest collection')" class="text-xs bg-nebula-50 hover:bg-nebula-100 text-nebula-700 py-1 px-3 rounded-full">See latest collection</button>
+                <button @click="respondToGreeting('I need help with sizing')" class="text-xs bg-nebula-50 hover:bg-nebula-100 text-nebula-700 py-1 px-3 rounded-full">Sizing help</button>
+                <button @click="respondToGreeting('I have a question about shipping')" class="text-xs bg-nebula-50 hover:bg-nebula-100 text-nebula-700 py-1 px-3 rounded-full">Shipping</button>
+            </div>
+        </div>
+        <button @click="hideGreetingToast()" class="text-gray-400 hover:text-gray-600">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+</div>
+
+<style>
+    /* Enhanced Animations */
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-20px); }
+    }
+    
+    @keyframes twinkle {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+    
+    @keyframes nebula {
+        0% { transform: rotate(0deg) scale(1); }
+        100% { transform: rotate(360deg) scale(1.5); }
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    @keyframes scaleIn {
+        from { transform: scale(0.9); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes slideInUp {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    .hover-sound:active {
+        transform: scale(0.95);
+    }
+    
+    .fade-in {
+        animation: fadeIn 0.3s ease forwards;
+    }
+    
+    .scale-animation {
+        animation: scaleIn 0.3s ease forwards;
+    }
+    
+    .slide-up {
+        animation: slideInUp 0.4s ease forwards;
+    }
+    
+    .pulse-animation {
+        animation: pulse 2s infinite;
+    }
+    
+    .animate-float {
+        animation: float 6s ease-in-out infinite;
+    }
+    
+    .animate-twinkle {
+        animation: twinkle 2s ease-in-out infinite;
+    }
+    
+    .animate-heroTitle {
+        animation: slideInUp 1s ease-out forwards;
+    }
+    
+    .animate-heroText {
+        animation: fadeIn 1s ease-out 0.5s forwards;
+    }
+    
+    .animate-heroButtons {
+        animation: slideInUp 1s ease-out 1s forwards;
+    }
+    
+    .star-field {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.8) 100%);
+    }
+    
+    .nebula-effect {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(45deg, rgba(99,102,241,0.1) 0%, rgba(168,85,247,0.1) 100%);
+        animation: nebula 20s linear infinite;
+    }
+    
+    .floating-particles {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+        background-size: 50px 50px;
+    }
+    
+    .btn-primary {
+        @apply bg-gradient-to-r from-nebula-500 to-glow-500 text-white px-8 py-4 rounded-full font-bold shadow-xl hover:shadow-2xl;
+    }
+    
+    .btn-secondary {
+        @apply bg-white/10 text-white px-8 py-4 rounded-full font-bold border-2 border-nebula-400/30 hover:border-nebula-400;
+    }
+</style>
+
+<script>
+    // Store greeting state
+    let greetingSent = false;
+    let userMessaged = false;
+    let greetingTimeouts = [];
+    
+    // Greeting messages based on time of day
+    const getTimeBasedGreeting = () => {
+        const hour = new Date().getHours();
+        if (hour >= 5 && hour < 12) {
+            return "Good morning! Welcome to BlazeJersey. How can we assist you today?";
+        } else if (hour >= 12 && hour < 17) {
+            return "Good afternoon! Thanks for visiting BlazeJersey. What brings you here today?";
+        } else {
+            return "Good evening! Welcome to BlazeJersey. Looking for something special tonight?";
+        }
+    };
+    
+    // Random greeting options
+    const greetingOptions = [
+        "Welcome to BlazeJersey! How can we help you find the perfect jersey today?",
+        "Hello there! Looking for premium quality jerseys? You're in the right place!",
+        "Hey jersey fan! Our latest collection just dropped. Want to take a look?",
+        "Welcome! Need any assistance with finding your team's jersey?",
+        "Hi there! Thanks for visiting BlazeJersey. What can we help you with today?"
+    ];
+    
+    // Function to show contact modal
+    function showContactInfo() {
+        document.getElementById('contactModal').classList.remove('hidden');
+        userMessaged = true;
+        checkAndSendGreeting();
+    }
+    
+    // Function to hide contact modal
+    function hideContactModal() {
+        document.getElementById('contactModal').classList.add('hidden');
+    }
+    
+    // Function to share on WhatsApp
+    function shareOnWhatsApp() {
+        const shareText = encodeURIComponent('Check out this awesome jersey collection at BlazeJersey! ' + window.location.href);
+        window.open(`https://wa.me/8801970915225?text=${shareText}`, '_blank');
+        userMessaged = true;
+        checkAndSendGreeting();
+    }
+    
+    // Function to open Messenger
+    function openMessenger() {
+        window.open('https://m.me/ashabulyamin', '_blank');
+        userMessaged = true;
+        checkAndSendGreeting();
+    }
+    
+    // Function to copy text to clipboard
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            // Show copied notification
+            const notification = document.createElement('div');
+            notification.className = 'fixed bottom-4 left-4 bg-nebula-500 text-white px-4 py-2 rounded-lg shadow-lg fade-in';
+            notification.textContent = 'Copied to clipboard!';
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 2000);
+        });
+    }
+    
+    // Function to initiate chat
+    function initiateChat() {
+        // You can connect this to your preferred chat system
+        window.open(`https://wa.me/8801970915225?text=${encodeURIComponent("Hello, I need assistance with BlazeJersey.")}`, '_blank');
+        hideContactModal();
+        userMessaged = true;
+        checkAndSendGreeting();
+    }
+    
+    // Function to show auto greeting toast
+    function showGreetingToast() {
+        if (greetingSent) return;
+        
+        const greeting = getRandomGreeting();
+        document.getElementById('greetingMessage').textContent = greeting;
+        document.getElementById('greetingToast').classList.remove('hidden');
+        document.getElementById('greetingToast').classList.add('slide-up');
+        
+        greetingSent = true;
+        
+        // Auto hide after 15 seconds
+        setTimeout(() => {
+            hideGreetingToast();
+        }, 15000);
+    }
+    
+    // Function to hide greeting toast
+    function hideGreetingToast() {
+        const toast = document.getElementById('greetingToast');
+        toast.style.opacity = '0';
+        setTimeout(() => {
+            toast.classList.add('hidden');
+            toast.style.opacity = '1';
+        }, 300);
+    }
+    
+    // Function to respond to greeting
+    function respondToGreeting(response) {
+        // Here you can handle the user's response
+        // For example, redirect to a specific page or open chat with the selected topic
+        window.open(`https://wa.me/8801970915225?text=${encodeURIComponent(`Hello, ${response}`)}`, '_blank');
+        hideGreetingToast();
+    }
+    
+    // Get random greeting
+    function getRandomGreeting() {
+        const timeGreeting = getTimeBasedGreeting();
+        const randomGreeting = greetingOptions[Math.floor(Math.random() * greetingOptions.length)];
+        
+        // 50% chance to use time-based greeting
+        return Math.random() > 0.5 ? timeGreeting : randomGreeting;
+    }
+    
+    // Check and send greeting based on user interaction
+    function checkAndSendGreeting() {
+        if (userMessaged && !greetingSent) {
+            // Delay greeting by 1-3 seconds after user interaction
+            const delay = 1000 + Math.random() * 2000;
+            const timeout = setTimeout(() => {
+                showGreetingToast();
+            }, delay);
+            greetingTimeouts.push(timeout);
+        }
+    }
+    
+    // Auto greeting for returning visitors (using localStorage)
+    function checkReturningVisitor() {
+        const lastVisit = localStorage.getItem('blazeJerseyLastVisit');
+        const now = new Date().getTime();
+        
+        if (lastVisit) {
+            const daysSinceLastVisit = (now - parseInt(lastVisit)) / (1000 * 60 * 60 * 24);
+            
+            // If user returns after more than 1 day
+            if (daysSinceLastVisit > 1) {
+                const timeout = setTimeout(() => {
+                    document.getElementById('greetingMessage').textContent = "Welcome back to BlazeJersey! We've added new items since your last visit.";
+                    showGreetingToast();
+                }, 10000); // Show after 10 seconds of page load
+                greetingTimeouts.push(timeout);
+            }
+        }
+        
+        // Update last visit
+        localStorage.setItem('blazeJerseyLastVisit', now.toString());
+    }
+    
+    // Initialize the functionality when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+        // User is likely reading content, set up a delayed greeting
+        const timeout = setTimeout(() => {
+            // Only show greeting if user has spent some time on the page
+            userMessaged = true;
+            checkAndSendGreeting();
+        }, 20000); // 20 seconds
+        greetingTimeouts.push(timeout);
+        
+        // Check if they're a returning visitor
+        checkReturningVisitor();
+        
+        // Setup event listener for user messages
+        // This is a placeholder - you would need to connect to your actual messaging system
+        document.addEventListener('userSentMessage', () => {
+            userMessaged = true;
+            checkAndSendGreeting();
+        });
+    });
+    
+    // Clean up timeouts when page unloads
+    window.addEventListener('beforeunload', () => {
+        greetingTimeouts.forEach(timeout => clearTimeout(timeout));
+    });
+</script>
+
+
+<!-- Complete Professional Navbar with Special Buttons -->
+<header class="bg-white/95 backdrop-blur-lg shadow-md sticky top-0 z-50 dark:bg-gray-900/95 border-b border-gray-100 dark:border-gray-800 transition-colors duration-300" 
+       x-data="{ 
+           mobileMenu: false, 
+           cartOpen: false, 
+           megaMenuOpen: false,
+           activeDropdown: null,
+           searchOpen: false,
+           scrolled: false,
+           notifications: 3
+       }"
+       @scroll.window="scrolled = window.pageYOffset > 20"
+       :class="{ 'py-4': !scrolled, 'py-2 shadow-lg': scrolled }"
+       role="banner">
+    <div class="container mx-auto px-4 flex justify-between items-center relative">
+        <!-- Logo -->
+        <div class="flex items-center">
+            <a href="index.html" class="flex items-center group" aria-label="BlazeJersey Home">
+                <!-- Logo Box with enhanced animation -->
+                <div class="bg-gradient-to-r from-gray-900 to-gray-800 text-yellow-400 px-3 sm:px-2 py-1 sm:py-2 rounded-lg mr-1.5 sm:mr-2 shadow-md group-hover:shadow-xl transition-all duration-300 border border-yellow-500/20 overflow-hidden relative">
+                    <span class="text-xl sm:text-2xl font-extrabold tracking-tight relative z-10">Blaze</span>
+                    <div class="absolute inset-0 bg-gradient-to-r from-yellow-500/0 to-yellow-500/20 transform translate-x-full group-hover:translate-x-0 transition-transform duration-500"></div>
+                </div>
+                <!-- Text with enhanced animation -->
+                <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-gray-800 group-hover:text-yellow-500 transition-colors duration-300 dark:text-white dark:group-hover:text-yellow-400 relative">
+                    Jersey
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-yellow-500 group-hover:w-full transition-all duration-300"></span>
+                </span>
+            </a>
+        </div>
 
         <!-- Main Navigation -->
-        <nav class="hidden lg:flex space-x-1" role="navigation">
+        <nav class="hidden xl:flex items-center" role="navigation">
             <!-- Home -->
-            <a href="index.html" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nebula-500 dark:hover:text-nebula-400 font-medium relative group transition-colors duration-200" aria-current="page">
-                Home
-                <span class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-nebula-500 transition-all duration-300 group-hover:w-4/5"></span>
-            </a>
+            <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                <a href="index.html" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nebula-500 dark:hover:text-nebula-400 font-medium relative group transition-colors duration-200 flex items-center" aria-current="page">
+                    Home
+                    <span class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-nebula-500 transition-all duration-300 group-hover:w-4/5"></span>
+                </a>
+            </div>
             
-            <!-- Shop -->
-            <a href="#products" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nebula-500 dark:hover:text-nebula-400 font-medium relative group transition-colors duration-200">
-                Shop
-                <span class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-nebula-500 transition-all duration-300 group-hover:w-4/5"></span>
-            </a>
+            <!-- Shop with Mega Menu -->
+            <div class="relative group" x-data="{ open: false }" @mouseenter="open = true; megaMenuOpen = true; activeDropdown = 'shop'" @mouseleave="open = false; megaMenuOpen = false; setTimeout(() => { if (!megaMenuOpen) activeDropdown = null }, 100)">
+                <a href="#products" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nebula-500 dark:hover:text-nebula-400 font-medium relative group transition-colors duration-200 flex items-center">
+                    Shop
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transform group-hover:rotate-180 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                    <span class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-nebula-500 transition-all duration-300 group-hover:w-4/5"></span>
+                </a>
+                
+                <!-- Mega Menu -->
+                <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform -translate-y-2" x-transition:enter-end="opacity-100 transform translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 transform translate-y-0" x-transition:leave-end="opacity-0 transform -translate-y-2" class="absolute left-0 right-0 top-full w-screen bg-white dark:bg-gray-900 shadow-xl rounded-b-xl border border-gray-100 dark:border-gray-800 -mt-1 z-50 mega-menu" style="display: none;">
+                    <div class="container mx-auto px-6 py-6 grid grid-cols-4 gap-8">
+                        <!-- Categories -->
+                        <div>
+                            <h3 class="text-gray-800 dark:text-white font-bold text-sm uppercase tracking-wider mb-4">Categories</h3>
+                            <ul class="space-y-3">
+                                <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-nebula-500 mr-2"></span>
+                                    Soccer Jerseys
+                                </a></li>
+                                <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-nebula-500 mr-2"></span>
+                                    Basketball Jerseys
+                                </a></li>
+                                <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-nebula-500 mr-2"></span>
+                                    Football Jerseys
+                                </a></li>
+                                <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-nebula-500 mr-2"></span>
+                                    Baseball Jerseys
+                                </a></li>
+                                <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-nebula-500 mr-2"></span>
+                                    Hockey Jerseys
+                                </a></li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Collections -->
+                        <div>
+                            <h3 class="text-gray-800 dark:text-white font-bold text-sm uppercase tracking-wider mb-4">Collections</h3>
+                            <ul class="space-y-3">
+                                <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-pink-500 mr-2"></span>
+                                    Retro Collection
+                                </a></li>
+                                <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-2"></span>
+                                    Limited Edition
+                                </a></li>
+                                <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-2"></span>
+                                    Eco-Friendly
+                                </a></li>
+                                <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-yellow-500 mr-2"></span>
+                                    Performance Pro
+                                </a></li>
+                                <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-purple-500 mr-2"></span>
+                                    Athleisure
+                                </a></li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Featured -->
+                        <div>
+                            <h3 class="text-gray-800 dark:text-white font-bold text-sm uppercase tracking-wider mb-4">Featured</h3>
+                            <div class="space-y-4">
+                                <a href="#" class="group block rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
+                                    <div class="bg-gray-200 h-32 dark:bg-gray-700 relative">
+                                        <div class="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/60 transition-colors duration-300">
+                                            <p class="text-white font-bold text-center px-2">Summer Collection 2025</p>
+                                        </div>
+                                    </div>
+                                </a>
+                                <a href="#" class="group block rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
+                                    <div class="bg-nebula-100 h-32 dark:bg-nebula-900 relative">
+                                        <div class="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/60 transition-colors duration-300">
+                                            <p class="text-white font-bold text-center px-2">Custom Team Packages</p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- Deals -->
+                        <div>
+                            <h3 class="text-gray-800 dark:text-white font-bold text-sm uppercase tracking-wider mb-4">Special Offers</h3>
+                            <div class="bg-gradient-to-br from-nebula-500 to-blue-600 rounded-lg p-4 text-white">
+                                <p class="font-bold mb-2">Summer Sale!</p>
+                                <p class="text-sm mb-3">Get up to 40% off on selected jerseys.</p>
+                                <a href="#" class="inline-block bg-white text-nebula-600 rounded-full px-4 py-1 text-sm font-medium hover:bg-gray-100 transition-colors duration-200">Shop Now</a>
+                            </div>
+                            <div class="mt-4 bg-gradient-to-br from-gray-900 to-gray-800 rounded-lg p-4 text-white">
+                                <p class="font-bold mb-2">Become a Member</p>
+                                <p class="text-sm mb-3">Get exclusive access to limited editions & early drops.</p>
+                                <a href="#" class="inline-block bg-yellow-400 text-gray-900 rounded-full px-4 py-1 text-sm font-medium hover:bg-yellow-300 transition-colors duration-200">Join Now</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             
             <!-- Special Kids Collection Button -->
-            <a href="https://yamin-401533.github.io/Rongbaz/kids.html" target="_blank" class="relative px-4 py-2 font-medium group mx-1">
-                <span class="relative z-10 text-gray-700 dark:text-gray-300 group-hover:text-white transition-colors duration-200">
-                    Kids
-                </span>
-                <span class="absolute inset-0 bg-gradient-to-r from-pink-400 to-purple-500 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-1"></span>
-                <span class="absolute -top-2 -right-2 bg-yellow-400 text-gray-900 text-xs px-2 py-0.5 rounded-full font-bold transform group-hover:scale-110 transition-transform duration-200 shadow-sm">
-                    NEW
-                </span>
-                <span class="absolute bottom-0 left-0 w-full h-0.5 bg-purple-400 scale-x-0 group-hover:scale-x-100 transform origin-left transition-transform duration-300"></span>
-            </a>
+            <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                <a href="https://yamin-401533.github.io/Rongbaz/kids.html" target="_blank" class="relative px-4 py-2 font-medium group mx-1">
+                    <span class="relative z-10 text-gray-700 dark:text-gray-300 group-hover:text-white transition-colors duration-200">
+                        Kids
+                    </span>
+                    <span class="absolute inset-0 bg-gradient-to-r from-pink-400 to-purple-500 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-1"></span>
+                    <span class="absolute -top-2 -right-2 bg-yellow-400 text-gray-900 text-xs px-2 py-0.5 rounded-full font-bold transform group-hover:scale-110 transition-transform duration-200 shadow-sm">
+                        NEW
+                    </span>
+                    <span class="absolute bottom-0 left-0 w-full h-0.5 bg-purple-400 scale-x-0 group-hover:scale-x-100 transform origin-left transition-transform duration-300"></span>
+                </a>
+            </div>
             
             <!-- Special T-Shirts Button -->
-            <a href="https://yamin-401533.github.io/Rongbaz/cart.html" target="_blank" class="relative px-4 py-2 font-medium group mx-1">
-                <span class="relative z-10 text-gray-700 dark:text-gray-300 group-hover:text-white transition-colors duration-200">
-                    T-Shirts
-                </span>
-                <span class="absolute inset-0 bg-gradient-to-r from-blue-400 to-nebula-500 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-1"></span>
-                <span class="absolute -top-2 -right-2 bg-nebula-500 text-white text-xs px-2 py-0.5 rounded-full font-bold transform group-hover:scale-110 transition-transform duration-200 shadow-sm">
-                    HOT
-                </span>
-                <span class="absolute bottom-0 left-0 w-full h-0.5 bg-nebula-400 scale-x-0 group-hover:scale-x-100 transform origin-left transition-transform duration-300"></span>
-            </a>
+            <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                <a href="https://yamin-401533.github.io/Rongbaz/cart.html" target="_blank" class="relative px-4 py-2 font-medium group mx-1">
+                    <span class="relative z-10 text-gray-700 dark:text-gray-300 group-hover:text-white transition-colors duration-200">
+                        T-Shirts
+                    </span>
+                    <span class="absolute inset-0 bg-gradient-to-r from-blue-400 to-nebula-500 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-1"></span>
+                    <span class="absolute -top-2 -right-2 bg-nebula-500 text-white text-xs px-2 py-0.5 rounded-full font-bold transform group-hover:scale-110 transition-transform duration-200 shadow-sm">
+                        HOT
+                    </span>
+                    <span class="absolute bottom-0 left-0 w-full h-0.5 bg-nebula-400 scale-x-0 group-hover:scale-x-100 transform origin-left transition-transform duration-300"></span>
+                </a>
+            </div>
             
             <!-- Collections -->
-            <a href="#collections" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nebula-500 dark:hover:text-nebula-400 font-medium relative group transition-colors duration-200">
-                Collections
-                <span class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-nebula-500 transition-all duration-300 group-hover:w-4/5"></span>
-            </a>
+            <div class="relative group" x-data="{ open: false }" @mouseenter="open = true; activeDropdown = 'collections'" @mouseleave="open = false; setTimeout(() => { if (!megaMenuOpen) activeDropdown = null }, 100)">
+                <a href="#collections" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nebula-500 dark:hover:text-nebula-400 font-medium relative group transition-colors duration-200 flex items-center">
+                    Collections
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transform group-hover:rotate-180 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                    <span class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-nebula-500 transition-all duration-300 group-hover:w-4/5"></span>
+                </a>
+                
+                <!-- Dropdown -->
+                <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform -translate-y-2" x-transition:enter-end="opacity-100 transform translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 transform translate-y-0" x-transition:leave-end="opacity-0 transform -translate-y-2" class="absolute left-0 w-64 bg-white dark:bg-gray-900 shadow-xl rounded-lg border border-gray-100 dark:border-gray-800 py-3 -mt-1 z-50" style="display: none;">
+                    <a href="#" class="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-nebula-50 dark:hover:bg-gray-800 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200">Vintage Collection</a>
+                    <a href="#" class="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-nebula-50 dark:hover:bg-gray-800 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200">Signature Series</a>
+                    <a href="#" class="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-nebula-50 dark:hover:bg-gray-800 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200">Limited Edition</a>
+                    <a href="#" class="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-nebula-50 dark:hover:bg-gray-800 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200">Team Collections</a>
+                    <div class="border-t border-gray-100 dark:border-gray-800 my-2"></div>
+                    <a href="#" class="block px-4 py-2 text-nebula-500 dark:text-nebula-400 hover:bg-nebula-50 dark:hover:bg-gray-800 font-medium transition-colors duration-200">View All Collections</a>
+                </div>
+            </div>
             
             <!-- Design Lab -->
-            <a href="#design-lab" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nebula-500 dark:hover:text-nebula-400 font-medium relative group transition-colors duration-200">
-                Design Lab
-                <span class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-nebula-500 transition-all duration-300 group-hover:w-4/5"></span>
-            </a>
+            <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                <a href="#design-lab" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nebula-500 dark:hover:text-nebula-400 font-medium relative group transition-colors duration-200">
+                    Design Lab
+                    <span class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-nebula-500 transition-all duration-300 group-hover:w-4/5"></span>
+                </a>
+            </div>
             
             <!-- Custom Jerseys -->
-            <a href="#custom" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nebula-500 dark:hover:text-nebula-400 font-medium relative group transition-colors duration-200">
-                Custom Jerseys
-                <span class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-nebula-500 transition-all duration-300 group-hover:w-4/5"></span>
-            </a>
+            <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                <a href="#custom" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nebula-500 dark:hover:text-nebula-400 font-medium relative group transition-colors duration-200">
+                    Custom Jerseys
+                    <span class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-nebula-500 transition-all duration-300 group-hover:w-4/5"></span>
+                </a>
+            </div>
         </nav>
 
         <!-- Action Buttons -->
-        <div class="flex items-center space-x-6">
-            <!-- Search -->
-            <button class="text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 hover-sound" aria-label="Search">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-            </button>
+        <div class="flex items-center space-x-1 md:space-x-3">
             
-            <!-- Special Cart Button -->
-            <button @click="cartOpen = !cartOpen" class="relative p-2 group" aria-label="Open Cart">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600 dark:text-gray-400 group-hover:text-nebula-500 transition-colors duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            
+            <!-- Enhanced Responsive Cart Button Component -->
+<div class="relative" x-data="{ cartOpen: false, cartHover: false }">
+    <!-- Cart Icon Button with Hover Effects -->
+    <button 
+        @click="cartOpen = !cartOpen" 
+        @mouseenter="cartHover = true" 
+        @mouseleave="cartHover = false"
+        class="relative p-2 sm:p-2.5 rounded-full flex items-center justify-center transition-all duration-300 transform group
+               bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900
+               hover:from-yellow-50 hover:to-amber-50 dark:hover:from-gray-700 dark:hover:to-gray-800
+               shadow-sm hover:shadow-md border border-yellow-500/40"
+        :class="{'scale-105': cartHover}"
+        aria-label="Open Cart">
+        
+        <!-- Animated Cart Icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" 
+             class="h-5 w-5 sm:h-6 sm:w-6 transition-all duration-300 ease-in-out"
+             :class="cartHover ? 'text-yellow-500 rotate-3' : 'text-gray-700 dark:text-gray-300'"
+             fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        
+        <!-- Enhanced Badge Counter -->
+        <span x-show="cart.reduce((sum, item) => sum + item.quantity, 0) > 0"
+              x-text="cart.reduce((sum, item) => sum + item.quantity, 0)" 
+              class="absolute -top-1 -right-1 bg-gradient-to-r from-orange-500 to-yellow-500 
+                     text-white text-xs font-bold rounded-full h-4 w-4 sm:h-5 sm:w-5 flex items-center justify-center 
+                     transform transition-all duration-300 ease-out shadow-lg"
+              :class="cartHover ? 'scale-125 -translate-y-1 rotate-12' : ''"
+              aria-hidden="true">
+        </span>
+    </button>
+    
+    <!-- Enhanced Cart Dropdown Panel with Responsive Behavior -->
+    <div x-show="cartOpen" 
+         @click.away="cartOpen = false" 
+         x-transition:enter="transition ease-out duration-300" 
+         x-transition:enter-start="opacity-0 transform -translate-y-4 scale-95" 
+         x-transition:enter-end="opacity-100 transform translate-y-0 scale-100" 
+         x-transition:leave="transition ease-in duration-200" 
+         x-transition:leave-start="opacity-100 transform translate-y-0 scale-100" 
+         x-transition:leave-end="opacity-0 transform -translate-y-4 scale-95" 
+         class="absolute right-0 mt-3 w-[calc(100vw-20px)] max-w-[320px] sm:max-w-[360px] md:max-w-[400px] lg:max-w-[420px] bg-white dark:bg-gray-900 
+                shadow-2xl rounded-xl border border-gray-100 dark:border-gray-800 
+                overflow-hidden z-50 backdrop-blur-sm"
+         style="display: none;">
+        
+        <!-- Cart Header -->
+        <div class="px-3 sm:px-4 py-2 sm:py-3 bg-gradient-to-r from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 
+                    border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+            <h3 class="font-bold text-gray-800 dark:text-white flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" 
+                     class="h-4 w-4 sm:h-5 sm:w-5 mr-1.5 sm:mr-2 text-yellow-500" 
+                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                          d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
-                <span x-text="cart.reduce((sum, item) => sum + item.quantity, 0)" 
-                      class="absolute -top-1 -right-1 bg-gradient-to-br from-red-500 to-pink-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center 
-                             transform group-hover:scale-125 group-hover:rotate-12 transition-transform duration-200 shadow-lg"
-                      aria-hidden="true">
-                </span>
-                <span class="absolute -bottom-1 left-0 w-full h-1 bg-nebula-400 scale-x-0 group-hover:scale-x-100 transform origin-left transition-transform duration-300"></span>
-            </button>
+                <span class="text-base sm:text-lg">Your Shopping Cart</span>
+            </h3>
+            <span x-text="cart.reduce((sum, item) => sum + item.quantity, 0) + ' items'" 
+                  class="text-xs sm:text-sm bg-gray-100 dark:bg-gray-800 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full text-gray-600 dark:text-gray-300 font-medium">
+            </span>
+        </div>
+        
+        <!-- Cart Items Container -->
+        <div class="max-h-[60vh] sm:max-h-80 overflow-y-auto p-1.5 sm:p-2 bg-gray-50/50 dark:bg-gray-900/50 scrollbar-thin border border-yellow-500/20">
+            <!-- Empty State with Animation -->
+            <template x-if="cart.length === 0">
+                <div class="flex flex-col items-center justify-center py-6 sm:py-8 px-3 sm:px-4">
+                    <div class="relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" 
+                             class="h-12 w-12 sm:h-16 sm:w-16 text-gray-300 dark:text-gray-600 mb-2 transform transition-transform duration-700 ease-in-out animate-pulse" 
+                             fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" 
+                                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        <span class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-base sm:text-lg font-bold text-gray-400 dark:text-gray-500">0</span>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-center text-sm sm:text-base font-medium mb-1">Your cart is empty</p>
+                    <p class="text-gray-400 dark:text-gray-500 text-center text-xs sm:text-sm mb-3 sm:mb-4">Add some amazing products to your cart</p>
+                    <a href="#products" 
+                       class="mt-1 sm:mt-2 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600 
+                              text-white px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 
+                              shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                        Browse Products
+                    </a>
+                </div>
+            </template>
+            
+            <!-- Cart Items -->
+            <template x-for="(item, index) in cart" :key="item.name">
+                <div class="flex justify-between items-center p-2 sm:p-3 mb-1.5 sm:mb-2 rounded-lg border border-gray-100 dark:border-gray-800 
+                           bg-white dark:bg-gray-800 transition-all duration-200 
+                           shadow-sm hover:shadow group">
+                    <!-- Product Image & Info -->
+                    <div class="flex items-center space-x-2 sm:space-x-4">
+                        <div class="relative w-12 h-12 sm:w-16 sm:h-16 overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 group-hover:scale-105 transition-transform duration-300">
+                            <img :src="item.image" :alt="item.name" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <h4 class="text-sm sm:text-base font-semibold text-yellow-500 group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors" x-text="item.name"></h4>
+                            <p class="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-200">৳<span x-text="(item.price * item.quantity).toLocaleString()"></span></p>
+                            
+                            <!-- Quantity Controls -->
+                            <div class="flex items-center space-x-1 mt-1 sm:mt-2 bg-gray-100 dark:bg-gray-700 rounded-lg p-0.5 w-min">
+                                <button @click="cart[index].quantity--; if (cart[index].quantity === 0) cart.splice(index, 1); localStorage.setItem('cart', JSON.stringify(cart))" 
+                                        class="flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 bg-white dark:bg-gray-800 rounded text-gray-600 dark:text-gray-300 
+                                               hover:text-red-500 dark:hover:text-red-400 transition-colors duration-200 
+                                               hover:bg-red-50 dark:hover:bg-red-900/20 focus:outline-none hover-sound">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 sm:h-3.5 sm:w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
+                                    </svg>
+                                </button>
+                                <span x-text="item.quantity" class="text-xs sm:text-sm w-4 sm:w-6 text-center font-medium text-gray-700 dark:text-gray-200"></span>
+                                <button @click="cart[index].quantity++; localStorage.setItem('cart', JSON.stringify(cart))" 
+                                        class="flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 bg-white dark:bg-gray-800 rounded text-gray-600 dark:text-gray-300 
+                                               hover:text-green-500 dark:hover:text-green-400 transition-colors duration-200 
+                                               hover:bg-green-50 dark:hover:bg-green-900/20 focus:outline-none hover-sound">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 sm:h-3.5 sm:w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Remove Button -->
+                    <button @click="cart.splice(index, 1); localStorage.setItem('cart', JSON.stringify(cart))" 
+                            class="text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-all duration-200 
+                                   h-6 w-6 sm:h-8 sm:w-8 rounded-full flex items-center justify-center 
+                                   hover:bg-red-50 dark:hover:bg-red-900/20 focus:outline-none hover-sound">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+                </div>
+            </template>
+        </div>
+        
+        <!-- Cart Summary & Checkout -->
+        <div class="p-3 sm:p-4 border-t border-yellow-100 dark:border-yellow-900/30 bg-gradient-to-b from-white to-gray-50 dark:from-gray-800 dark:to-gray-900">
+            <!-- Reward Points -->
+            <div class="flex items-center mb-2 sm:mb-3 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-1.5 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Team Points: </span>
+                <span x-text="rewardPoints" class="font-medium text-yellow-500 ml-1"></span>
+            </div>
+            
+            <!-- Total Price -->
+            <div class="flex justify-between items-center mb-3 sm:mb-4">
+                <span class="text-gray-700 dark:text-gray-300 text-sm sm:text-base font-medium">Total:</span>
+                <span class="text-lg sm:text-xl font-bold text-yellow-500">৳<span x-text="cart.reduce((sum, item) => sum + item.price * item.quantity, 0).toLocaleString()"></span></span>
+            </div>
+            
+            <!-- Checkout Button -->
+            <a href="https://forms.gle/HiTgjeJCPw7jD76s8" 
+               class="block bg-gradient-to-r from-yellow-500 to-amber-500 text-white text-center py-1.5 sm:py-2 rounded-lg text-sm sm:text-base font-medium 
+                      transition-all duration-300 transform hover:scale-[1.02] focus:scale-[1.02] shadow-md 
+                      hover:shadow-yellow-500/20 focus:shadow-yellow-500/20 hover:from-yellow-600 hover:to-amber-600">
+                Proceed to Checkout
+            </a>
+            
+            <!-- View Cart Link -->
+            <a href="https://forms.gle/HiTgjeJCPw7jD76s8" 
+               class="block text-center text-gray-600 hover:text-yellow-600 dark:text-gray-400 dark:hover:text-yellow-400 
+                      mt-2 sm:mt-3 text-xs sm:text-sm transition-colors duration-200 font-medium">
+                View Full Cart Details
+            </a>
+        </div>
+    </div>
+</div>
+            
+
             
             <!-- Account -->
-            <button class="text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 hover-sound" aria-label="Account">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-            </button>
+            <div class="relative" x-data="{ open: false }">
+                <button @click="open = !open" class="p-2 text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Account">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                </button>
+                
+                <!-- Account Dropdown -->
+                <div x-show="open" @click.away="open = false" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform -translate-y-2" x-transition:enter-end="opacity-100 transform translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 transform translate-y-0" x-transition:leave-end="opacity-0 transform -translate-y-2" class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-900 shadow-xl rounded-lg border border-gray-100 dark:border-gray-800 py-2 z-50" style="display: none;">
+                    <a href="#" class="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-nebula-50 dark:hover:bg-gray-800 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200">
+                        My Account
+                    </a>
+                    <a href="#" class="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-nebula-50 dark:hover:bg-gray-800 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200">
+                        My Orders
+                    </a>
+                    <a href="#" class="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-nebula-50 dark:hover:bg-gray-800 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200">
+                        Wishlist
+                    </a>
+                    <div class="border-t border-gray-100 dark:border-gray-800 my-1"></div>
+                    <a href="#" class="block px-4 py-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors duration-200">
+                        Sign Out
+                    </a>
+                </div>
+            </div>
             
-            <!-- Dark Mode Toggle -->
-            <button @click="toggleDarkMode()" class="text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 hover-sound" aria-label="Toggle Dark Mode">
-                <svg x-show="!darkMode" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                </svg>
-                <svg x-show="darkMode" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-            </button>
+            
             
             <!-- Mobile Menu Toggle -->
-            <button @click="mobileMenu = !mobileMenu" class="lg:hidden text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 hover-sound" aria-label="Toggle Mobile Menu">
-                <svg x-show="!mobileMenu" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <button @click="mobileMenu = !mobileMenu" class="ml-2 p-2 lg:hidden text-gray-600 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-400 transition-colors duration-200 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Toggle Mobile Menu">
+                <svg x-show="!mobileMenu" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
-                <svg x-show="mobileMenu" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg x-show="mobileMenu" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
@@ -621,9 +1319,9 @@
             <a href="https://yamin-401533.github.io/Rongbaz/kids.html" target="_blank" class="relative px-4 py-3 font-medium rounded-lg overflow-hidden group">
                 <span class="relative z-10 flex justify-between items-center">
                     <span>Kids Collection</span>
-                    <span class="bg-yellow-400 text-gray-900 text-xs px-2 py-0.5 rounded-full font-bold">NEW!</span>
+                    <span class="bg-yellow-400 text-gray-700 text-xs px-2 py-0.5 rounded-full font-bold">NEW!</span>
                 </span>
-                <span class="absolute inset-0 bg-gradient-to-r from-pink-400 to-purple-500 opacity-0 group-hover:opacity-20 transition-opacity duration-300 -z-1"></span>
+                <span class="absolute inset-0 bg-gradient-to-r from-pink-400 to-purple-500 text-gray-700 opacity-100 group-hover:opacity-20 transition-opacity duration-300 -z-1"></span>
             </a>
             
             <!-- Special T-Shirts Button (Mobile) -->
@@ -632,7 +1330,7 @@
                     <span>Premium Tees</span>
                     <span class="bg-nebula-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">HOT</span>
                 </span>
-                <span class="absolute inset-0 bg-gradient-to-r from-blue-400 to-nebula-500 opacity-0 group-hover:opacity-20 transition-opacity duration-300 -z-1"></span>
+                <span class="absolute inset-0 bg-gradient-to-r from-blue-400 to-nebula-500 opacity-100 group-hover:opacity-20 transition-opacity duration-300 -z-1"></span>
             </a>
             
             <a href="#collections" class="px-4 py-3 text-gray-700 dark:text-gray-300 hover:text-nebula-500 dark:hover:text-nebula-400 font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-200">Collections</a>
@@ -945,118 +1643,179 @@
             <span class="absolute bottom-[10%] right-[15%] text-comet-light text-2xl animate-pulse animation-delay-500" aria-hidden="true">★</span>
         </div>
         <div class="container mx-auto px-4 relative z-10">
-            <div class="flex flex-col md:flex-row items-center justify-between mb-12">
+            
+            
+            
+            
+            <div class="flex flex-col md:flex-row items-center justify-between mb-12 px-6">
+                <!-- Premium Header Section with Animated Underline -->
                 <div class="text-center md:text-left mb-8 md:mb-0">
-                    <div class="relative inline-block">
-                        <h2 id="products-heading" class="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-nebula-500 via-glow-500 to-moon-500 animate-gradient-text">Jersey Jamboree</h2>
-                        <div class="absolute -bottom-3 left-0 h-2 w-24 bg-gradient-to-r from-nebula-400 to-glow-400 rounded-full"></div>
+                    <div class="relative inline-block group">
+                        <h2 id="products-heading" class="text-4xl md:text-5xl font-bold text-white tracking-tight transform transition-transform duration-300 group-hover:scale-105">Jersey Jamboree</h2>
+                        <div class="absolute -bottom-3 left-0 h-1.5 w-32 bg-gradient-to-r from-yellow-500 to-yellow-300 rounded-full transition-all duration-500 group-hover:w-full"></div>
                     </div>
-                    <p class="text-gray-600 dark:text-gray-300 mt-4 max-w-xl">Explore vibrant jerseys that ignite team spirit and playful adventures!</p>
+                    <p class="text-gray-300 mt-5 max-w-xl text-base font-light leading-relaxed tracking-wide">
+                        Professional jerseys for elite teams and top performers. 
+                        <span class="text-yellow-400 font-medium">Elevate your game with premium quality.</span>
+                    </p>
                 </div>
-                <div class="w-full md:w-1/2 flex flex-col gap-4">
-                    <div class="relative">
+                
+                <!-- Enhanced Search and Filter Controls -->
+                <div class="w-full md:w-1/2 flex flex-col gap-5">
+                    <!-- Premium Search Bar with Microinteractions -->
+                    <div class="relative group">
+                        <div class="absolute inset-0 bg-gradient-to-r from-yellow-500/30 to-transparent rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                         <input 
                             type="text" 
                             x-model="searchQuery" 
                             @input.debounce.300="animating = true; setTimeout(() => animating = false, 600)" 
                             placeholder="Search jerseys..." 
-                            class="w-full px-4 py-3 rounded-full bg-white dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-nebula-400" 
+                            class="relative w-full px-5 py-3.5 rounded-md bg-gray-800 border border-yellow-500/30 text-gray-200 focus:outline-none focus:ring-2 focus:ring-yellow-500/70 focus:border-transparent transition-all duration-300 pl-12 placeholder-gray-400 group-hover:border-yellow-500/50 z-10"
                             aria-label="Search jerseys"
                         >
-                        <i class="fas fa-search absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <i class="fas fa-search absolute left-5 top-1/2 transform -translate-y-1/2 text-yellow-400 transition-transform duration-300 group-hover:scale-110 z-20"></i>
+                        <div class="absolute right-5 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm hidden group-focus-within:block animate-pulse">
+                            <span x-show="searchQuery.length > 0" x-text="`${filteredProducts.length} results`"></span>
+                        </div>
                     </div>
-                    <div class="flex flex-col sm:flex-row gap-4">
-                        <div class="flex-1">
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">Price Range</label>
-                            <input 
-                                type="range" 
-                                min="0" 
-                                max="3000" 
-                                step="10" 
-                                x-model="priceRange[1]" 
-                                @input.debounce.300="animating = true; setTimeout(() => animating = false, 600)" 
-                                class="w-full" 
-                                aria-label="Price range filter"
-                            >
-                            <div class="flex justify-between text-sm text-gray-600 dark:text-gray-300">
-                                <span>৳0</span>
-                                <span x-text="'৳' + priceRange[1]"></span>
+                    
+                    <div class="flex flex-col sm:flex-row gap-5">
+                        <!-- Premium Price Range Slider -->
+                        <div class="flex-1 bg-gradient-to-b from-gray-800 to-gray-900 rounded-lg shadow-lg p-4 border border-gray-700 hover:border-yellow-500/30 transition-all duration-300">
+                            <label class="block text-sm font-medium text-gray-300 mb-2 flex items-center">
+                                <i class="fas fa-tag mr-2 text-yellow-400"></i>
+                                Price Range
+                            </label>
+                            <div class="px-2">
+                                <input 
+                                    type="range" 
+                                    min="0" 
+                                    max="3000" 
+                                    step="10" 
+                                    x-model="priceRange[1]" 
+                                    @input.debounce.300="animating = true; setTimeout(() => animating = false, 600)" 
+                                    class="w-full range-slider-thumb h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" 
+                                    aria-label="Price range filter"
+                                >
+                                <div class="flex justify-between text-sm text-gray-300 mt-2 font-medium">
+                                    <span class="flex items-center">
+                                        <span class="text-yellow-400 mr-1">৳</span>0
+                                    </span>
+                                    <span class="flex items-center">
+                                        <span class="text-yellow-400 mr-1">৳</span>
+                                        <span x-text="priceRange[1]" class="font-bold"></span>
+                                    </span>
+                                </div>
                             </div>
                         </div>
+                        
+                        <!-- Enhanced Mobile Filter Button -->
                         <div class="relative md:hidden">
                             <button 
                                 @click="showFilterMenu = !showFilterMenu" 
-                                class="flex items-center justify-between w-full bg-white dark:bg-gray-700 px-6 py-3 rounded-full shadow-md text-gray-700 dark:text-gray-200 font-bold"
+                                class="flex items-center justify-between w-full bg-gradient-to-b from-gray-800 to-gray-900 px-6 py-3.5 rounded-lg shadow-md text-gray-200 font-bold border border-gray-700 hover:border-yellow-500/50 hover:from-gray-800/90 hover:to-gray-900/90 transition-all duration-300 group"
                                 aria-label="Toggle filter menu"
                                 aria-expanded="false"
                                 x-bind:aria-expanded="showFilterMenu.toString()"
                             >
                                 <span class="flex items-center">
-                                    <i class="fas fa-filter mr-2 text-nebula-500"></i>
-                                    <span x-text="Object.values(activeFilters).flat().join(', ')"></span>
+                                    <i class="fas fa-filter mr-2 text-yellow-400 group-hover:text-yellow-300 transition-colors"></i>
+                                    <span x-text="Object.values(activeFilters).flat().join(', ') || 'Filters'" class="truncate max-w-xs"></span>
                                 </span>
-                                <i :class="showFilterMenu ? 'fas fa-chevron-up' : 'fas fa-chevron-down'" class="text-nebula-500 ml-2"></i>
+                                <i :class="showFilterMenu ? 'fas fa-chevron-up' : 'fas fa-chevron-down'" class="text-yellow-400 ml-2 group-hover:text-yellow-300 transition-colors"></i>
                             </button>
+                            
+                            <!-- Premium Dropdown Menu with Glass Morphism Effect -->
                             <div 
                                 x-show="showFilterMenu" 
                                 @click.away="showFilterMenu = false"
-                                x-transition
-                                class="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-700 rounded-xl shadow-xl z-10 p-2"
+                                x-transition:enter="transition ease-out duration-200"
+                                x-transition:enter-start="opacity-0 transform -translate-y-4"
+                                x-transition:enter-end="opacity-100 transform translate-y-0"
+                                x-transition:leave="transition ease-in duration-150"
+                                x-transition:leave-start="opacity-100 transform translate-y-0"
+                                x-transition:leave-end="opacity-0 transform -translate-y-4"
+                                class="absolute top-full left-0 right-0 mt-3 bg-gray-800/95 backdrop-blur-sm rounded-lg shadow-2xl z-20 p-3 border border-yellow-500/20"
+                                style="box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5), 0 10px 10px -5px rgba(0,0,0,0.04);"
                             >
-                                <div class="border-b border-gray-200 dark:border-gray-600 py-2">
-                                    <h4 class="text-sm font-bold text-gray-700 dark:text-gray-200 px-4">Category</h4>
+                                <div class="border-b border-gray-700/80 py-3">
+                                    <h4 class="text-sm font-bold text-gray-300 px-4 mb-2 flex items-center">
+                                        <i class="fas fa-tags mr-2 text-yellow-400"></i>
+                                        Category
+                                    </h4>
                                     <template x-for="filter in filterOptions.category" :key="filter">
                                         <button 
                                             @click="toggleFilter('category', filter); showFilterMenu = false" 
-                                            :class="{ 'bg-nebula-100 text-nebula-600 dark:bg-nebula-600 dark:text-white': activeFilters.category.includes(filter) || (filter === 'All' && activeFilters.category.includes('All')) }" 
-                                            class="block w-full text-left px-4 py-2 rounded-lg hover:bg-nebula-50 dark:hover:bg-nebula-500 transition-colors"
+                                            :class="{ 'bg-gray-700/80 border-l-4 border-yellow-400 shadow-md': activeFilters.category.includes(filter) || (filter === 'All' && activeFilters.category.includes('All')) }" 
+                                            class="block w-full text-left px-4 py-2.5 rounded-md text-gray-200 hover:bg-gray-700/60 transition-all duration-200 group flex items-center"
                                         >
                                             <i :class="{
-                                                'fas fa-futbol': filter === 'Sports',
-                                                'fas fa-tshirt': filter === 'Casual',
-                                                'fas fa-users': filter === 'Team',
-                                                'fas fa-magic': filter === 'All'
-                                            }" class="mr-2 text-nebula-500"></i>
-                                            <span x-text="filter"></span>
+                                                'fas fa-futbol text-yellow-400': filter === 'Sports',
+                                                'fas fa-tshirt text-yellow-400': filter === 'Casual',
+                                                'fas fa-users text-yellow-400': filter === 'Team',
+                                                'fas fa-magic text-yellow-400': filter === 'All'
+                                            }" class="mr-3 group-hover:scale-110 transition-transform"></i>
+                                            <span x-text="filter" class="font-medium group-hover:text-white"></span>
+                                            <i x-show="activeFilters.category.includes(filter) || (filter === 'All' && activeFilters.category.includes('All'))" 
+                                               class="fas fa-check ml-auto text-yellow-400"></i>
                                         </button>
                                     </template>
                                 </div>
-                                <div class="border-b border-gray-200 dark:border-gray-600 py-2">
-                                    <h4 class="text-sm font-bold text-gray-700 dark:text-gray-200 px-4">Team</h4>
+                                
+                                <!-- Other filter sections with similar enhancements -->
+                                <div class="border-b border-gray-700/80 py-3">
+                                    <h4 class="text-sm font-bold text-gray-300 px-4 mb-2 flex items-center">
+                                        <i class="fas fa-users mr-2 text-yellow-400"></i>
+                                        Team
+                                    </h4>
                                     <template x-for="filter in filterOptions.team" :key="filter">
                                         <button 
                                             @click="toggleFilter('team', filter); showFilterMenu = false" 
-                                            :class="{ 'bg-nebula-100 text-nebula-600 dark:bg-nebula-600 dark:text-white': activeFilters.team.includes(filter) || (filter === 'All' && activeFilters.team.includes('All')) }" 
-                                            class="block w-full text-left px-4 py-2 rounded-lg hover:bg-nebula-50 dark:hover:bg-nebula-500 transition-colors"
+                                            :class="{ 'bg-gray-700/80 border-l-4 border-yellow-400 shadow-md': activeFilters.team.includes(filter) || (filter === 'All' && activeFilters.team.includes('All')) }" 
+                                            class="block w-full text-left px-4 py-2.5 rounded-md text-gray-200 hover:bg-gray-700/60 transition-all duration-200 group flex items-center"
                                         >
-                                            <i class="fas fa-shield-alt mr-2 text-nebula-500"></i>
-                                            <span x-text="filter"></span>
+                                            <i class="fas fa-shield-alt mr-3 text-yellow-400 group-hover:scale-110 transition-transform"></i>
+                                            <span x-text="filter" class="font-medium group-hover:text-white"></span>
+                                            <i x-show="activeFilters.team.includes(filter) || (filter === 'All' && activeFilters.team.includes('All'))" 
+                                               class="fas fa-check ml-auto text-yellow-400"></i>
                                         </button>
                                     </template>
                                 </div>
-                                <div class="border-b border-gray-200 dark:border-gray-600 py-2">
-                                    <h4 class="text-sm font-bold text-gray-700 dark:text-gray-200 px-4">Age</h4>
+                                
+                                <div class="border-b border-gray-700/80 py-3">
+                                    <h4 class="text-sm font-bold text-gray-300 px-4 mb-2 flex items-center">
+                                        <i class="fas fa-user-tag mr-2 text-yellow-400"></i>
+                                        Age
+                                    </h4>
                                     <template x-for="filter in filterOptions.age" :key="filter">
                                         <button 
                                             @click="toggleFilter('age', filter); showFilterMenu = false" 
-                                            :class="{ 'bg-nebula-100 text-nebula-600 dark:bg-nebula-600 dark:text-white': activeFilters.age.includes(filter) || (filter === 'All' && activeFilters.age.includes('All')) }" 
-                                            class="block w-full text-left px-4 py-2 rounded-lg hover:bg-nebula-50 dark:hover:bg-nebula-500 transition-colors"
+                                            :class="{ 'bg-gray-700/80 border-l-4 border-yellow-400 shadow-md': activeFilters.age.includes(filter) || (filter === 'All' && activeFilters.age.includes('All')) }" 
+                                            class="block w-full text-left px-4 py-2.5 rounded-md text-gray-200 hover:bg-gray-700/60 transition-all duration-200 group flex items-center"
                                         >
-                                            <i class="fas fa-child mr-2 text-nebula-500"></i>
-                                            <span x-text="filter"></span>
+                                            <i class="fas fa-child mr-3 text-yellow-400 group-hover:scale-110 transition-transform"></i>
+                                            <span x-text="filter" class="font-medium group-hover:text-white"></span>
+                                            <i x-show="activeFilters.age.includes(filter) || (filter === 'All' && activeFilters.age.includes('All'))" 
+                                               class="fas fa-check ml-auto text-yellow-400"></i>
                                         </button>
                                     </template>
                                 </div>
-                                <div class="py-2">
-                                    <h4 class="text-sm font-bold text-gray-700 dark:text-gray-200 px-4">Rating</h4>
+                                
+                                <div class="py-3">
+                                    <h4 class="text-sm font-bold text-gray-300 px-4 mb-2 flex items-center">
+                                        <i class="fas fa-star-half-alt mr-2 text-yellow-400"></i>
+                                        Rating
+                                    </h4>
                                     <template x-for="filter in filterOptions.rating" :key="filter">
                                         <button 
                                             @click="toggleFilter('rating', filter); showFilterMenu = false" 
-                                            :class="{ 'bg-nebula-100 text-nebula-600 dark:bg-nebula-600 dark:text-white': activeFilters.rating.includes(filter) || (filter === 'All' && activeFilters.rating.includes('All')) }" 
-                                            class="block w-full text-left px-4 py-2 rounded-lg hover:bg-nebula-50 dark:hover:bg-nebula-500 transition-colors"
+                                            :class="{ 'bg-gray-700/80 border-l-4 border-yellow-400 shadow-md': activeFilters.rating.includes(filter) || (filter === 'All' && activeFilters.rating.includes('All')) }" 
+                                            class="block w-full text-left px-4 py-2.5 rounded-md text-gray-200 hover:bg-gray-700/60 transition-all duration-200 group flex items-center"
                                         >
-                                            <i class="fas fa-star mr-2 text-nebula-500"></i>
-                                            <span x-text="filter"></span>
+                                            <i class="fas fa-star mr-3 text-yellow-400 group-hover:scale-110 transition-transform"></i>
+                                            <span x-text="filter" class="font-medium group-hover:text-white"></span>
+                                            <i x-show="activeFilters.rating.includes(filter) || (filter === 'All' && activeFilters.rating.includes('All'))" 
+                                               class="fas fa-check ml-auto text-yellow-400"></i>
                                         </button>
                                     </template>
                                 </div>
@@ -1065,103 +1824,174 @@
                     </div>
                 </div>
             </div>
-            <div class="hidden md:flex flex-wrap gap-3 mb-8 filter-buttons">
-                <div class="flex flex-wrap gap-3">
-                    <div>
-                        <span class="text-sm font-bold text-gray-700 dark:text-gray-200 mr-2">Category:</span>
-                        <template x-for="filter in filterOptions.category" :key="filter">
-                            <button 
-                                @click="toggleFilter('category', filter); animating = true; setTimeout(() => animating = false, 600)"
-                                :class="{ 
-                                    'active': activeFilters.category.includes(filter) || (filter === 'All' && activeFilters.category.includes('All')),
-                                    'scale-105 shadow-lg': activeFilters.category.includes(filter) || (filter === 'All' && activeFilters.category.includes('All'))
-                                }" 
-                                class="filter-btn relative overflow-hidden bg-white dark:bg-gray-700 border-2 border-transparent px-6 py-3 rounded-full text-gray-700 dark:text-gray-200 font-bold hover:border-nebula-300 dark:hover:border-nebula-500 transition-all duration-300 hover-sound group"
-                                :aria-pressed="activeFilters.category.includes(filter) || (filter === 'All' && activeFilters.category.includes('All'))"
-                            >
-                                <span 
-                                    :class="{ 'opacity-100': activeFilters.category.includes(filter) || (filter === 'All' && activeFilters.category.includes('All')), 'opacity-0': !activeFilters.category.includes(filter) && !(filter === 'All' && activeFilters.category.includes('All')) }"
-                                    class="absolute inset-0 bg-gradient-to-r from-nebula-100 via-glow-100 to-moon-100 transition-opacity duration-300"></span>
-                                <span class="relative flex items-center justify-center">
+            
+            <!-- Premium Desktop Filter Panel -->
+            <div class="hidden md:flex flex-col gap-6 mb-10 bg-gradient-to-b from-gray-900/80 to-gray-900 rounded-xl p-6 shadow-2xl border border-gray-800 hover:border-yellow-500/30 transition-all duration-300">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <!-- Enhanced Category Column -->
+                    <div class="filter-section">
+                        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 pb-2 border-b border-gray-800 flex items-center">
+                            <i class="fas fa-tags mr-2 text-yellow-400"></i>
+                            CATEGORY
+                        </h3>
+                        <div class="flex flex-col gap-2">
+                            <template x-for="filter in filterOptions.category" :key="filter">
+                                <button 
+                                    @click="toggleFilter('category', filter); animating = true; setTimeout(() => animating = false, 600)"
+                                    :class="{ 
+                                        'bg-gray-800 text-white border-yellow-400 shadow-md': activeFilters.category.includes(filter) || (filter === 'All' && activeFilters.category.includes('All')),
+                                        'bg-gray-800/50 text-gray-300 border-gray-700 hover:border-yellow-400/50': !(activeFilters.category.includes(filter) || (filter === 'All' && activeFilters.category.includes('All')))
+                                    }" 
+                                    class="filter-btn relative overflow-hidden w-full py-2.5 rounded-lg text-left pl-4 font-medium border-l-4 hover:bg-gray-800/70 transition-all duration-200 group flex items-center"
+                                    :aria-pressed="activeFilters.category.includes(filter) || (filter === 'All' && activeFilters.category.includes('All'))"
+                                >
                                     <i :class="{
-                                        'fas fa-futbol': filter === 'Sports',
-                                        'fas fa-tshirt': filter === 'Casual',
-                                        'fas fa-users': filter === 'Team',
-                                        'fas fa-magic': filter === 'All'
-                                    }" class="mr-2 text-nebula-500 transform group-hover:rotate-12 transition-transform"></i>
-                                    <span x-text="filter" class="relative"></span>
-                                </span>
-                            </button>
-                        </template>
+                                        'fas fa-futbol text-yellow-400': filter === 'Sports',
+                                        'fas fa-tshirt text-yellow-400': filter === 'Casual',
+                                        'fas fa-users text-yellow-400': filter === 'Team',
+                                        'fas fa-magic text-yellow-400': filter === 'All'
+                                    }" class="mr-3 transform transition-transform duration-300 group-hover:scale-125"></i>
+                                    <span x-text="filter" class="font-medium tracking-wide"></span>
+                                    <span x-show="activeFilters.category.includes(filter) || (filter === 'All' && activeFilters.category.includes('All'))" 
+                                          class="ml-auto mr-2 text-yellow-400">
+                                        <i class="fas fa-check-circle"></i>
+                                    </span>
+                                </button>
+                            </template>
+                        </div>
                     </div>
-                    <div>
-                        <span class="text-sm font-bold text-gray-700 dark:text-gray-200 mr-2">Team:</span>
-                        <template x-for="filter in filterOptions.team" :key="filter">
-                            <button 
-                                @click="toggleFilter('team', filter); animating = true; setTimeout(() => animating = false, 600)"
-                                :class="{ 
-                                    'active': activeFilters.team.includes(filter) || (filter === 'All' && activeFilters.team.includes('All')),
-                                    'scale-105 shadow-lg': activeFilters.team.includes(filter) || (filter === 'All' && activeFilters.team.includes('All'))
-                                }" 
-                                class="filter-btn relative overflow-hidden bg-white dark:bg-gray-700 border-2 border-transparent px-6 py-3 rounded-full text-gray-700 dark:text-gray-200 font-bold hover:border-nebula-300 dark:hover:border-nebula-500 transition-all duration-300 hover-sound group"
-                                :aria-pressed="activeFilters.team.includes(filter) || (filter === 'All' && activeFilters.team.includes('All'))"
-                            >
-                                <span 
-                                    :class="{ 'opacity-100': activeFilters.team.includes(filter) || (filter === 'All' && activeFilters.team.includes('All')), 'opacity-0': !activeFilters.team.includes(filter) && !(filter === 'All' && activeFilters.team.includes('All')) }"
-                                    class="absolute inset-0 bg-gradient-to-r from-nebula-100 via-glow-100 to-moon-100 transition-opacity duration-300"></span>
-                                <span class="relative flex items-center justify-center">
-                                    <i class="fas fa-shield-alt mr-2 text-nebula-500 transform group-hover:rotate-12 transition-transform"></i>
-                                    <span x-text="filter" class="relative"></span>
-                                </span>
-                            </button>
-                        </template>
+                    
+                    <!-- Enhanced Team Column -->
+                    <div class="filter-section">
+                        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 pb-2 border-b border-gray-800 flex items-center">
+                            <i class="fas fa-users mr-2 text-yellow-400"></i>
+                            TEAM
+                        </h3>
+                        <div class="flex flex-col gap-2">
+                            <template x-for="filter in filterOptions.team" :key="filter">
+                                <button 
+                                    @click="toggleFilter('team', filter); animating = true; setTimeout(() => animating = false, 600)"
+                                    :class="{ 
+                                        'bg-gray-800 text-white border-yellow-400 shadow-md': activeFilters.team.includes(filter) || (filter === 'All' && activeFilters.team.includes('All')),
+                                        'bg-gray-800/50 text-gray-300 border-gray-700 hover:border-yellow-400/50': !(activeFilters.team.includes(filter) || (filter === 'All' && activeFilters.team.includes('All')))
+                                    }" 
+                                    class="filter-btn relative overflow-hidden w-full py-2.5 rounded-lg text-left pl-4 font-medium border-l-4 hover:bg-gray-800/70 transition-all duration-200 group flex items-center"
+                                    :aria-pressed="activeFilters.team.includes(filter) || (filter === 'All' && activeFilters.team.includes('All'))"
+                                >
+                                    <i class="fas fa-shield-alt mr-3 text-yellow-400 transform transition-transform duration-300 group-hover:scale-125"></i>
+                                    <span x-text="filter" class="font-medium tracking-wide"></span>
+                                    <span x-show="activeFilters.team.includes(filter) || (filter === 'All' && activeFilters.team.includes('All'))" 
+                                          class="ml-auto mr-2 text-yellow-400">
+                                        <i class="fas fa-check-circle"></i>
+                                    </span>
+                                </button>
+                            </template>
+                        </div>
                     </div>
-                    <div>
-                        <span class="text-sm font-bold text-gray-700 dark:text-gray-200 mr-2">Age:</span>
-                        <template x-for="filter in filterOptions.age" :key="filter">
-                            <button 
-                                @click="toggleFilter('age', filter); animating = true; setTimeout(() => animating = false, 600)"
-                                :class="{ 
-                                    'active': activeFilters.age.includes(filter) || (filter === 'All' && activeFilters.age.includes('All')),
-                                    'scale-105 shadow-lg': activeFilters.age.includes(filter) || (filter === 'All' && activeFilters.age.includes('All'))
-                                }" 
-                                class="filter-btn relative overflow-hidden bg-white dark:bg-gray-700 border-2 border-transparent px-6 py-3 rounded-full text-gray-700 dark:text-gray-200 font-bold hover:border-nebula-300 dark:hover:border-nebula-500 transition-all duration-300 hover-sound group"
-                                :aria-pressed="activeFilters.age.includes(filter) || (filter === 'All' && activeFilters.age.includes('All'))"
-                            >
-                                <span 
-                                    :class="{ 'opacity-100': activeFilters.age.includes(filter) || (filter === 'All' && activeFilters.age.includes('All')), 'opacity-0': !activeFilters.age.includes(filter) && !(filter === 'All' && activeFilters.age.includes('All')) }"
-                                    class="absolute inset-0 bg-gradient-to-r from-nebula-100 via-glow-100 to-moon-100 transition-opacity duration-300"></span>
-                                <span class="relative flex items-center justify-center">
-                                    <i class="fas fa-child mr-2 text-nebula-500 transform group-hover:rotate-12 transition-transform"></i>
-                                    <span x-text="filter" class="relative"></span>
-                                </span>
-                            </button>
-                        </template>
+                    
+                    <!-- Enhanced Age Column -->
+                    <div class="filter-section">
+                        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 pb-2 border-b border-gray-800 flex items-center">
+                            <i class="fas fa-user-tag mr-2 text-yellow-400"></i>
+                            AGE
+                        </h3>
+                        <div class="flex flex-col gap-2">
+                            <template x-for="filter in filterOptions.age" :key="filter">
+                                <button 
+                                    @click="toggleFilter('age', filter); animating = true; setTimeout(() => animating = false, 600)"
+                                    :class="{ 
+                                        'bg-gray-800 text-white border-yellow-400 shadow-md': activeFilters.age.includes(filter) || (filter === 'All' && activeFilters.age.includes('All')),
+                                        'bg-gray-800/50 text-gray-300 border-gray-700 hover:border-yellow-400/50': !(activeFilters.age.includes(filter) || (filter === 'All' && activeFilters.age.includes('All')))
+                                    }" 
+                                    class="filter-btn relative overflow-hidden w-full py-2.5 rounded-lg text-left pl-4 font-medium border-l-4 hover:bg-gray-800/70 transition-all duration-200 group flex items-center"
+                                    :aria-pressed="activeFilters.age.includes(filter) || (filter === 'All' && activeFilters.age.includes('All'))"
+                                >
+                                    <i class="fas fa-child mr-3 text-yellow-400 transform transition-transform duration-300 group-hover:scale-125"></i>
+                                    <span x-text="filter" class="font-medium tracking-wide"></span>
+                                    <span x-show="activeFilters.age.includes(filter) || (filter === 'All' && activeFilters.age.includes('All'))" 
+                                          class="ml-auto mr-2 text-yellow-400">
+                                        <i class="fas fa-check-circle"></i>
+                                    </span>
+                                </button>
+                            </template>
+                        </div>
                     </div>
-                    <div>
-                        <span class="text-sm font-bold text-gray-700 dark:text-gray-200 mr-2">Rating:</span>
-                        <template x-for="filter in filterOptions.rating" :key="filter">
-                            <button 
-                                @click="toggleFilter('rating', filter); animating = true; setTimeout(() => animating = false, 600)"
-                                :class="{ 
-                                    'active': activeFilters.rating.includes(filter) || (filter === 'All' && activeFilters.rating.includes('All')),
-                                    'scale-105 shadow-lg': activeFilters.rating.includes(filter) || (filter === 'All' && activeFilters.rating.includes('All'))
-                                }" 
-                                class="filter-btn relative overflow-hidden bg-white dark:bg-gray-700 border-2 border-transparent px-6 py-3 rounded-full text-gray-700 dark:text-gray-200 font-bold hover:border-nebula-300 dark:hover:border-nebula-500 transition-all duration-300 hover-sound group"
-                                :aria-pressed="activeFilters.rating.includes(filter) || (filter === 'All' && activeFilters.rating.includes('All'))"
-                            >
-                                <span 
-                                    :class="{ 'opacity-100': activeFilters.rating.includes(filter) || (filter === 'All' && activeFilters.rating.includes('All')), 'opacity-0': !activeFilters.rating.includes(filter) && !(filter === 'All' && activeFilters.rating.includes('All')) }"
-                                    class="absolute inset-0 bg-gradient-to-r from-nebula-100 via-glow-100 to-moon-100 transition-opacity duration-300"></span>
-                                <span class="relative flex items-center justify-center">
-                                    <i class="fas fa-star mr-2 text-nebula-500 transform group-hover:rotate-12 transition-transform"></i>
-                                    <span x-text="filter" class="relative"></span>
-                                </span>
-                            </button>
-                        </template>
+                    
+                    <!-- Enhanced Rating Column -->
+                    <div class="filter-section">
+                        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 pb-2 border-b border-gray-800 flex items-center">
+                            <i class="fas fa-star-half-alt mr-2 text-yellow-400"></i>
+                            RATING
+                        </h3>
+                        <div class="flex flex-col gap-2">
+                            <template x-for="filter in filterOptions.rating" :key="filter">
+                                <button 
+                                    @click="toggleFilter('rating', filter); animating = true; setTimeout(() => animating = false, 600)"
+                                    :class="{ 
+                                        'bg-gray-800 text-white border-yellow-400 shadow-md': activeFilters.rating.includes(filter) || (filter === 'All' && activeFilters.rating.includes('All')),
+                                        'bg-gray-800/50 text-gray-300 border-gray-700 hover:border-yellow-400/50': !(activeFilters.rating.includes(filter) || (filter === 'All' && activeFilters.rating.includes('All')))
+                                    }" 
+                                    class="filter-btn relative overflow-hidden w-full py-2.5 rounded-lg text-left pl-4 font-medium border-l-4 hover:bg-gray-800/70 transition-all duration-200 group flex items-center"
+                                    :aria-pressed="activeFilters.rating.includes(filter) || (filter === 'All' && activeFilters.rating.includes('All'))"
+                                >
+                                    <i class="fas fa-star mr-3 text-yellow-400 transform transition-transform duration-300 group-hover:scale-125"></i>
+                                    <span x-text="filter" class="font-medium tracking-wide"></span>
+                                    <span x-show="activeFilters.rating.includes(filter) || (filter === 'All' && activeFilters.rating.includes('All'))" 
+                                          class="ml-auto mr-2 text-yellow-400">
+                                        <i class="fas fa-check-circle"></i>
+                                    </span>
+                                </button>
+                            </template>
+                        </div>
                     </div>
                 </div>
             </div>
+            
+            <style>
+                /* Custom range slider thumb */
+                .range-slider-thumb::-webkit-slider-thumb {
+                    -webkit-appearance: none;
+                    appearance: none;
+                    width: 18px;
+                    height: 18px;
+                    border-radius: 50%;
+                    background: #f59e0b;
+                    cursor: pointer;
+                    border: 2px solid #fcd34d;
+                    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+                }
+                
+                .range-slider-thumb::-moz-range-thumb {
+                    width: 18px;
+                    height: 18px;
+                    border-radius: 50%;
+                    background: #f59e0b;
+                    cursor: pointer;
+                    border: 2px solid #fcd34d;
+                    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+                }
+                
+                /* Smooth transitions for filter buttons */
+                .filter-btn::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: linear-gradient(to right, rgba(245, 158, 11, 0.1), transparent);
+                    opacity: 0;
+                    transition: opacity 0.3s ease;
+                }
+                
+                .filter-btn:hover::before {
+                    opacity: 1;
+                }
+            </style>
+
+
+
+
             <div 
                 class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" 
                 id="product-grid"
@@ -1419,8 +2249,8 @@
                                     'bg-gradient-to-r from-nebula-400 to-stardust-DEFAULT': product.badge === 'Popular'
                                 }"
                             >
-                                <div class="absolute inset-0 rounded-full bg-white/10 dark:bg-gray-800/10 animate-ping-slow opacity-70"></div>
-                                <div class="w-16 h-16 flex items-center justify-center rounded-full transform rotate-12 text-xs font-extrabold text-white shadow-lg">
+                                <div class="absolute inset-0 rounded-lg bg-white/10 dark:bg-gray-800/10 animate-ping-slow opacity-70"></div>
+                                <div class="w-16 h-16 flex items-center justify-center rounded-lg transform rotate-12 text-xs font-extrabold text-white shadow-lg">
                                     <span x-text="product.badge" class="transform -rotate-12"></span>
                                 </div>
                             </span>
@@ -1572,7 +2402,7 @@
                 <button 
                     @click="loadingMore = true; setTimeout(() => { productsLoaded += 8; loadingMore = false; }, 1000)" 
                     :disabled="productsLoaded >= totalProducts" 
-                    class="px-6 py-3 rounded-full bg-nebula-500 text-white font-bold hover:bg-nebula-600 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="px-6 py-3 rounded-lg bg-gradient-to-r from-black to-glow-600 text-yellow-300 px-4 py-2 rounded-lg border border-yellow-500/30 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     <span x-show="!loadingMore">Load More</span>
                     <span x-show="loadingMore" class="flex items-center justify-center space-x-2">
@@ -1586,7 +2416,7 @@
 
 
 <!-- Cart Modal -->
-<div id="cart-modal" class="modal fixed bottom-0 left-0 w-900px bg-white/95 backdrop-blur-lg shadow-2xl p-8 rounded-t-3xl z-50  max-h-[85vh] overflow-y-auto" :class="{ 'active': cartOpen }" x-show="cartOpen">
+<div id="cart" class="modal fixed bottom-0 left-0 w-900px bg-white/95 backdrop-blur-lg shadow-2xl p-8 rounded-t-2xl z-50  max-h-[85vh] overflow-y-auto" :class="{ 'active': cartOpen }" x-show="cartOpen">
     <div class="flex justify-between items-center mb-8">
         <h3 class="text-3xl font-bold text-gray-900">Your Team Cart</h3>
         <button @click="cartOpen = false" class="hover-sound"><i class="fas fa-times text-2xl text-gray-600 hover:text-comet-500"></i></button>
@@ -2628,8 +3458,8 @@
                     <div class="w-full flex-shrink-0 p-6">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div class="relative group rounded-2xl overflow-hidden">
-                                <div class="absolute inset-0 bg-gradient-to-r from-nebula-500/20 to-glow-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                                <div class="relative overflow-hidden rounded-2xl">
+                                <div class="absolute inset-0 bg-gradient-to-r from-nebula-500/30 to-glow-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                                <div class="relative overflow-hidden rounded-lg border border-yellow-500/30">
                                     <img src="images/1.png" alt="Barcelona Collection" class="w-full h-[500px] object-cover transition-transform duration-700 group-hover:scale-110">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                                 </div>
@@ -2674,8 +3504,8 @@
                     <div class="w-full flex-shrink-0 p-6">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div class="relative group rounded-2xl overflow-hidden">
-                                <div class="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                                <div class="relative overflow-hidden rounded-2xl">
+                                <div class="absolute inset-0 bg-gradient-to-r from-blue-500/30 to-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                                <div class="relative overflow-hidden rounded-2xl border border-yellow-500/30">
                                     <img src="images/argen.png" alt="Argentina Collection" class="w-full h-[500px] object-cover transition-transform duration-700 group-hover:scale-110">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                                 </div>
@@ -2698,7 +3528,7 @@
                                     {img: 'images/57.png', title: 'Training Kit'},
                                     {img: 'images/32.png', title: 'Special Edition'},
                                     {img: 'images/34.png', title: 'Cosmic Jersey'},
-                                    {img: 'images/33.png', title: 'Galaxy Jersey'}
+                                    {img: 'images/60.png', title: 'Galaxy Jersey'}
                                 ]">
                                     <div class="relative group overflow-hidden rounded-xl shadow-md hover:shadow-xl hover:shadow-blue-500/20 transition-all duration-500">
                                         <div class="absolute inset-0 bg-gradient-to-b from-blue-500/0 to-blue-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
@@ -2718,8 +3548,8 @@
                     <div class="w-full flex-shrink-0 p-6">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div class="relative group rounded-2xl overflow-hidden">
-                                <div class="absolute inset-0 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                                <div class="relative overflow-hidden rounded-2xl">
+                                <div class="absolute inset-0 bg-gradient-to-r from-indigo-500/30 to-purple-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                                <div class="relative overflow-hidden rounded-2xl border border-yellow-500/30">
                                     <img src="images/madrid.png" alt="Real Madrid Collection" class="w-full h-[500px] object-cover transition-transform duration-700 group-hover:scale-110">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                                 </div>
@@ -2761,19 +3591,19 @@
             <!-- Improved Navigation Buttons -->
             <button 
                 @click="prevSlide()" 
-                class="absolute left-4 top-1/2 transform -translate-y-1/2 w-14 h-14 rounded-full bg-white/90 dark:bg-gray-800/90 text-gray-800 dark:text-white shadow-lg backdrop-blur-sm hover:scale-110 transition-all duration-300 flex items-center justify-center group focus:outline-none focus:ring-2 focus:ring-nebula-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+                class="absolute left-4 top-1/2 transform -translate-y-1/2 w-12 h-14 border border-yellow-500/30 rounded-lg bg-white/90 dark:bg-gray-800/90 text-gray-800 dark:text-white shadow-lg backdrop-blur-sm hover:scale-110 transition-all duration-300 flex items-center justify-center group focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
                 aria-label="Previous collection"
             >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-6 group-hover:-translate-x-1 transition-transform text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
             </button>
             <button 
                 @click="nextSlide()"
-                class="absolute right-4 top-1/2 transform -translate-y-1/2 w-14 h-14 rounded-full bg-white/90 dark:bg-gray-800/90 text-gray-800 dark:text-white shadow-lg backdrop-blur-sm hover:scale-110 transition-all duration-300 flex items-center justify-center group focus:outline-none focus:ring-2 focus:ring-nebula-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+                class="absolute right-4 top-1/2 transform -translate-y-1/2 w-12 h-14 rounded-lg bg-white/90 dark:bg-gray-800/90 text-gray-800 dark:text-white shadow-lg backdrop-blur-sm hover:scale-110 transition-all duration-300 flex items-center justify-center group border border-yellow-500/30 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
                 aria-label="Next collection"
             >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-6 group-hover:translate-x-1 transition-transform text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                 </svg>
             </button>
@@ -2789,7 +3619,7 @@
                     >
                         <span 
                             class="w-3 h-3 rounded-full transition-all duration-300"
-                            :class="activeSlide === index ? 'bg-nebula-500 w-8' : 'bg-gray-300 dark:bg-gray-600 group-hover:bg-nebula-300 dark:group-hover:bg-nebula-700'"
+                            :class="activeSlide === index ? 'bg-orange-500 w-8' : 'bg-yellow-500 dark:bg-yellow-500 group-hover:bg-yellow-300 dark:group-hover:bg-orange-700'"
                         ></span>
                         <span x-show="activeSlide === index" class="ml-2 text-xs font-medium text-nebula-500 dark:text-nebula-300 animate-fadeIn hidden md:block" x-text="`Collection ${index + 1}`"></span>
                     </button>
@@ -2800,11 +3630,11 @@
         <!-- Collection count and autoplay controls -->
         <div class="flex justify-between items-center max-w-6xl mx-auto mt-20">
             <div class="text-sm text-gray-500 dark:text-gray-400">
-                <span class="font-medium text-nebula-500" x-text="`${activeSlide + 1}`"></span> of <span x-text="totalSlides"></span> collections
+                <span class="font-medium text-yellow-500" x-text="`${activeSlide + 1}`"></span> of <span x-text="totalSlides"></span> collections
             </div>
             <button 
                 @click="autoplayEnabled = !autoplayEnabled; autoplayEnabled ? startAutoplay() : pauseAutoplay()"
-                class="text-sm flex items-center gap-2 text-gray-500 dark:text-gray-400 hover:text-nebula-500 dark:hover:text-nebula-300 transition-colors"
+                class="text-sm flex items-center gap-2 text-yellow-500 dark:text-gray-400 hover:text-yellow-500 dark:hover:text-yellow-300 transition-colors"
                 :aria-label="autoplayEnabled ? 'Pause autoplay' : 'Start autoplay'"
             >
                 <span x-text="autoplayEnabled ? 'Pause Autoplay' : 'Start Autoplay'"></span>
@@ -3688,11 +4518,15 @@
             <div class="grid grid-cols-1 md:grid-cols-4 gap-12">
                 <!-- Brand -->
                 <div>
-                    <div class="flex items-center space-x-3 mb-6">
-                        <div class="bg-gradient-to-r from-nebula-500 to-glow-500 text-white px-4 py-2 rounded-full">
-                            <span class="text-xl font-bold">BlazeJersey</span>
+                    <a ref="#">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="bg-gradient-to-r from-black-500 to-glow-900 text-yellow-300 px-4 py-2 rounded-lg border border-yellow-500/30">
+                                <span class="text-xl font-bold">Blaze</span>
+                                Jersey
+                            </div>
                         </div>
-                    </div>
+                    </a>
+                    
                     <p class="text-gray-400 text-sm mb-6">Empowering young athletes with eco-friendly, customizable jerseys that inspire team spirit and fun.</p>
                     <div class="flex space-x-4">
                         <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-facebook-f"></i></a>
@@ -3701,7 +4535,7 @@
                         <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-youtube"></i></a>
                     </div>
                 </div>
-
+                
                 <!-- Quick Links -->
                 <div>
                     <h4 class="text-lg font-bold mb-6">Quick Links</h4>
@@ -3732,8 +4566,8 @@
                     <p class="text-gray-400 text-sm mb-4">Subscribe for exclusive offers and updates!</p>
                     <form class="space-y-4">
                         <div class="relative">
-                            <input type="email" placeholder="Enter your email" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-nebula-500">
-                            <button type="submit" class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-nebula-500 text-white px-4 py-1 rounded-full text-sm hover:bg-nebula-600 transition">
+                            <input type="email" placeholder="Enter your email" class="w-full bg-white/5 border border-yellow-500/30 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-yellow-500">
+                            <button type="submit" class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-gradient-to-r from-black-500 to-glow-900 text-yellow-300 px-4 py-3 rounded-lg border border-yellow-500/30">
                                 Subscribe
                             </button>
                         </div>
@@ -3742,7 +4576,7 @@
             </div>
 
             <div class="mt-12 pt-8 border-t border-white/10 text-center">
-                <p class="text-gray-400 text-sm">&copy; 2025 JerseyJoy. All rights reserved.</p>
+                <p class="text-gray-400 text-sm">&copy; 2025 BlazeJersey. All rights reserved.</p>
             </div>
         </div>
     </footer>
